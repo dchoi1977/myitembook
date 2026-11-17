@@ -432,7 +432,7 @@ function DataSheet({st,items,profile,onClose,onWipe,onReread,onLogout,toast,demo
    <button className="btn ghost block" disabled=${demo} onClick=${exportAll}>전체 내보내기 (JSON)</button>
    ${confirm?html`<div className="panel stack"><span>해석, 기록, 선반과 사진, 공개 카드, 친구·공감·한 단어, 의견까지 계정과 함께 모두 지웁니다. 되돌릴 수 없습니다.</span><div className="row"><button className="btn ghost grow" onClick=${()=>setConfirm(false)}>취소</button><button className="btn danger grow" onClick=${onWipe}>계정까지 모두 지우기</button></div></div>`:html`<button className="btn danger block" disabled=${demo} onClick=${()=>setConfirm(true)}>완전 삭제</button>`}
   </div>
-  <p className="note">이번 CBT는 MyItemBook 서비스 기획안 v1.0의 1단계(발견)와 일부 연결 기능을 7일간 시험하는 버전입니다. 계정 연동(유튜브·캘린더 OAuth), 서류·기관 인증, 멘토링은 포함하지 않습니다. ${MIB_CONFIG.version}</p>
+  <p className="note">1기 CBT(7일)를 마치고 정식 서비스 전까지 연장 운영 중인 버전입니다. MyItemBook 서비스 기획안 v1.0의 1단계(발견)와 연결 기능을 시험합니다. 계정 연동(유튜브·캘린더 OAuth), 서류·기관 인증, 멘토링은 포함하지 않습니다. ${MIB_CONFIG.version}</p>
  <//>`;
 }
 

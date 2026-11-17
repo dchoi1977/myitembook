@@ -118,6 +118,9 @@ const api={
  // ── CBT ops
  async feedback(row){return Q(sb.from("feedback").insert(row))},
  async uploadShot(uid,dataUrl){const p=`${uid}/${Date.now()}.jpg`;await Q(sb.storage.from("feedback-shots").upload(p,dataUrlToBlob(dataUrl),{contentType:"image/jpeg"}));return p},
+ async phase(){try{const r=await Q(sb.from("settings").select("value").eq("key","phase").maybeSingle());return (r&&r.value&&typeof r.value==="object")?r.value:null}catch(e){return null}},
+ async myConsent(){try{const r=await sb.rpc("my_consent");if(r.error)throw r.error;return r.data||{}}catch(e){return null}},
+ async continueService(agree,research){const r=await sb.rpc("continue_service",{agree,research});if(r.error)throw Err(r.error.message||"rpc");return r.data},
  async supportUrl(){try{const r=await Q(sb.from("settings").select("value").eq("key","support_url").maybeSingle());return (r&&typeof r.value==="string")?r.value:""}catch(e){return ""}},
  async youtube(channel){return this.call("youtube",{channel})},
  async link(kind,ref){const pub=typeof linkSvc==="function"&&linkSvc(kind).pub;return this.call("fetch",{kind,ref},{url:pub?MIB_CONFIG.fnPub:MIB_CONFIG.fnLink})},
@@ -139,6 +142,7 @@ const api={
   clearAvatar:uid=>Q(sb.rpc("admin_clear_avatar",{target:uid})),
   avatars:()=>Q(sb.from("profiles").select("id,avatar")),
   resetPassword:(uid,pw)=>api.call("admin_reset_password",{user_id:uid,password:pw}),
+  consents:async()=>{const r=await sb.rpc("admin_consents");if(r.error)throw r.error;return r.data||[]},
   setSetting:(key,value)=>Q(sb.from("settings").update({value}).eq("key",key)),
   errors:()=>Q(sb.rpc("admin_errors")),
   askQuestions:()=>Q(sb.from("ask_questions").select("*").order("ord")),
