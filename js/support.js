@@ -1,7 +1,7 @@
 "use strict";
 /* MIB CBT · 테스터 지원 — 오류 자동 보고, 화면이 깨졌을 때의 안전망, 새 버전 알림, 인앱 브라우저 안내, 도움말 */
 
-const APP_VER=(()=>{try{const s=[...document.scripts].map(x=>x.src).find(x=>/app\.js\?v=/.test(x));return (s&&s.match(/v=(\w+)/)[1])||"dev"}catch(e){return "dev"}})();
+const APP_VER=(()=>{try{const s=(document.currentScript&&document.currentScript.src)||[...document.scripts].map(x=>x.src).find(x=>/\/js\/[\w-]+\.js\?v=/.test(x));return (s&&(s.match(/v=(\w+)/)||[])[1])||"dev"}catch(e){return "dev"}})();
 const curScreen={v:"boot"};
 
 /* ── error reporting: the same error is sent once per session, at most 20 per session ── */
@@ -18,7 +18,14 @@ const errReporter={sent:new Set(),n:0,uid:null,
  }catch(e){}}
 };
 const reportError=(e,ctx)=>errReporter.report(e,ctx);
-window.addEventListener("error",e=>{if(e&&e.target&&e.target!==window&&(e.target.src||e.target.href)){reportError(new Error("리소스를 불러오지 못함: "+(e.target.src||e.target.href)),{sig:"res|"+(e.target.src||e.target.href)});return}reportError(e.error||e.message)},true);
+/* 사진 링크(서명 URL)는 시간이 지나면 만료된다. 오래 열어 둔 화면에서 만료된 사진은 그 자리에서 새 링크로 바꾸고, 오류로 보내지 않는다 */
+const RESIGN={done:new Map(),busy:new Map()};
+function signedInfo(u){try{const m=String(u).match(/\/storage\/v1\/object\/sign\/([^/]+)\/([^?]+)\?token=([^&]+)/);if(!m)return null;const p=JSON.parse(atob(m[3].split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return {bucket:m[1],path:decodeURIComponent(m[2]),exp:(p.exp||0)*1000}}catch(e){return null}}
+async function resignImg(el,info){const key=info.bucket+"/"+info.path;const c=RESIGN.done.get(key);if(c&&c.exp>Date.now()+60e3){if(el.src!==c.url)el.src=c.url;return}
+ let pr=RESIGN.busy.get(key);if(!pr){pr=(async()=>{const r=await sb.storage.from(info.bucket).createSignedUrl(info.path,21600);if(r.error||!r.data)throw r.error||new Error("sign");const v={url:r.data.signedUrl,exp:Date.now()+21600e3};RESIGN.done.set(key,v);return v})().finally(()=>RESIGN.busy.delete(key));RESIGN.busy.set(key,pr)}
+ try{const v=await pr;if(el.isConnected)el.src=v.url;window.dispatchEvent(new CustomEvent("mib:resigned",{detail:{bucket:info.bucket,path:info.path,url:v.url}}))}catch(e){}}
+window.addEventListener("error",e=>{const t=e&&e.target;if(t&&t!==window&&t.tagName==="IMG"&&t.src){const info=signedInfo(t.src);if(info){if(info.exp<=Date.now()+30e3||!t.dataset.resigned){t.dataset.resigned="1";resignImg(t,info);return}reportError(new Error("사진을 불러오지 못함: "+info.bucket+"/"+info.path),{sig:"res|"+info.bucket+"/"+info.path});return}}},true);
+window.addEventListener("error",e=>{if(e&&e.target&&e.target!==window&&(e.target.src||e.target.href)){if(e.target.tagName==="IMG"&&signedInfo(e.target.src))return;const u=String(e.target.src||e.target.href);reportError(new Error("리소스를 불러오지 못함: "+u.split("?")[0]),{sig:"res|"+u.split("?")[0]});return}reportError(e.error||e.message)},true);
 window.addEventListener("unhandledrejection",e=>{const r=e.reason;if(r&&r.code&&/^(network|unauthorized|daily_limit|rate_limited|yt_|invalid_|code_used|nickname_taken|email_taken|weak_password|consent_required|full|PGRST116)/.test(String(r.code)))return;reportError(r||"Promise 거부")});
 (window.__mibEarlyErr||[]).forEach(e=>reportError(e));window.__mibEarlyErr=null;
 

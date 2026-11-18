@@ -30,7 +30,7 @@ const api={
  async setAvatar(uid,patch){return Q(sb.from("profiles").update(patch).eq("id",uid).select("id,nickname,role,quiet_view,joined_at,avatar,avatar_scope,avatar_v").single())},
  async uploadAvatar(uid,dataUrl){return Q(sb.storage.from("avatars").upload(`${uid}/avatar.jpg`,dataUrlToBlob(dataUrl),{upsert:true,contentType:"image/jpeg"}))},
  async removeAvatarPhoto(uid){return Q(sb.storage.from("avatars").remove([`${uid}/avatar.jpg`]))},
- async avatarUrls(ids){ids=[...new Set(ids)];if(!ids.length)return {};const {data}=await sb.storage.from("avatars").createSignedUrls(ids.map(i=>`${i}/avatar.jpg`),3600);const m={};(data||[]).forEach(x=>{const id=(x.path||"").split("/")[0];if(id)m[id]=x.signedUrl||null});return m},
+ async avatarUrls(ids){ids=[...new Set(ids)];if(!ids.length)return {};const {data}=await sb.storage.from("avatars").createSignedUrls(ids.map(i=>`${i}/avatar.jpg`),21600);const m={};(data||[]).forEach(x=>{const id=(x.path||"").split("/")[0];if(id)m[id]=x.signedUrl||null});return m},
  async setQuiet(uid,v){return Q(sb.from("profiles").update({quiet_view:v}).eq("id",uid))},
  // ── private state
  async loadState(uid){const r=await Q(sb.from("app_state").select("data").eq("user_id",uid).maybeSingle());return r?r.data:null},
@@ -40,7 +40,7 @@ const api={
  async loadItems(uid){const r=await Q(sb.from("items").select("id,data,created_at,shared").eq("user_id",uid).order("created_at",{ascending:false}));return r.map(x=>({...x.data,id:x.id,_shared:!!x.shared}))},
  async setItemShared(uid,id,shared){return Q(sb.from("items").update({shared}).eq("id",id).eq("user_id",uid))},
  // someone else's shared shelf: RLS returns only items they share, and only while their card is visible to me
- async sharedShelf(owner){const r=await Q(sb.from("items").select("id,data,created_at").eq("user_id",owner).eq("shared",true).order("created_at",{ascending:false}));const items=(r||[]).map(x=>({...x.data,id:x.id}));const paths=items.flatMap(i=>[i.thumbPath,i.photoPath]).filter(Boolean);let m={};if(paths.length){try{const u=await Q(sb.storage.from("item-photos").createSignedUrls(paths,3600));(u||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl})}catch(e){}}return items.map(i=>({...i,thumbUrl:m[i.thumbPath]||null,photoUrl:m[i.photoPath]||null}))},
+ async sharedShelf(owner){const r=await Q(sb.from("items").select("id,data,created_at").eq("user_id",owner).eq("shared",true).order("created_at",{ascending:false}));const items=(r||[]).map(x=>({...x.data,id:x.id}));const paths=items.flatMap(i=>[i.thumbPath,i.photoPath]).filter(Boolean);let m={};if(paths.length){try{const u=await Q(sb.storage.from("item-photos").createSignedUrls(paths,21600));(u||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl})}catch(e){}}return items.map(i=>({...i,thumbUrl:m[i.thumbPath]||null,photoUrl:m[i.photoPath]||null}))},
  async saveItem(uid,item){
   const body={...item};const v=Date.now();
   if(body.photo&&body.photo.startsWith("data:")){
@@ -56,7 +56,7 @@ const api={
   return body;
  },
  async deleteItem(uid,item){const paths=[item.photoPath,item.thumbPath].filter(Boolean);if(paths.length)await sb.storage.from("item-photos").remove(paths);return Q(sb.from("items").delete().eq("id",item.id).eq("user_id",uid))},
- async signedUrls(paths){paths=paths.filter(Boolean);if(!paths.length)return {};const r=await Q(sb.storage.from("item-photos").createSignedUrls(paths,3600));const m={};(r||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});return m},
+ async signedUrls(paths){paths=paths.filter(Boolean);if(!paths.length)return {};const r=await Q(sb.storage.from("item-photos").createSignedUrls(paths,21600));const m={};(r||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});return m},
  // ── public card
  async publishCard(uid,data,visibility){const up=await Q(sb.from("cards").update({data,visibility}).eq("user_id",uid).select("user_id"));if(!up||!up.length)await Q(sb.from("cards").insert({user_id:uid,data,visibility}))},
  async unpublishCard(uid){return Q(sb.from("cards").delete().eq("user_id",uid))},
