@@ -23,7 +23,7 @@ function AskPanel({stat,incoming,names,onOpen,friendsCount,st,update,toast}){
  const unskip=()=>{update&&update(s=>{s.flags.askSkip=[]});track("ask_unskip")};
  const pending=(incoming||[]).filter(a=>!a.answer);
  return html`<div className="panel stack ask-panel">
-  <div className="row between"><b>친구에게 묻기</b><span className="small faint">질문지 ${sent.length} / ${stat.questions.length}</span></div>
+  <div className="row between"><b>친구에게 묻기</b><span className="small faint">질문지 ${sent.length} / ${qs.length}</span></div>
   ${pending.length>0&&html`<button className="ask-incoming" onClick=${()=>onOpen("answer")}><span className="ask-dot" aria-hidden="true"></span><span className="grow"><b>${nick(names,pending[0].owner)}</b>님${pending.length>1?` 외 ${pending.length-1}명`:""}이 묻고 있어요<br/><span className="small">"${askFor(pending[0].text,nick(names,pending[0].owner))}"</span></span><span className="chev">답하기 ›</span></button>`}
   ${next?html`<div className="ask-q"><span className="ask-no">Q${next.ord}</span><span className="grow"><b className="serif">${next.text}</b><br/><span className="small muted">친구들에게 한 번만 물을 수 있어요 · 답은 나만 봐요</span></span></div>
    <div className="row" style=${{gap:"8px"}}><button className="btn sm grow" disabled=${!friendsCount} onClick=${()=>onOpen("ask:"+next.id)}>${friendsCount?"친구에게 묻기":"친구를 맺으면 물을 수 있어요"}</button>${update&&html`<button className="btn ghost sm" onClick=${()=>pass(next)} aria-label="이 질문 넘기고 다른 질문 보기">다른 질문</button>`}</div>`

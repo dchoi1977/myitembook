@@ -1,0 +1,1 @@
+{"name":"mib-tests","private":true,"description":"Local smoke tests for MIB (not deployed)","devDependencies":{"react":"18.3.1","react-dom":"18.3.1","htm":"3.1.1"}}
