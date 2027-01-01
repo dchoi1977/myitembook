@@ -50,7 +50,8 @@
 ```bash
 cd tests && npm i      # react·htm만 받음 (Playwright는 따로 설치되어 있어야 함)
 node smoke.js          # 모바일 + PC + 연장 운영 동의 흐름
-node smoke.js mobile   # 하나만
+node smoke.js mobile   # 하나만 (mobile · desktop · photo · phase)
+node gems.js 150       # 실사 젬: 돌 9종 × 형태 3종을 구워 tests/out/gems.png로 저장
 ```
 
 - 페이지 오류나 실패한 단계가 하나라도 있으면 종료 코드 1, 화면은 `tests/out/`에 저장됩니다.

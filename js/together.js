@@ -148,7 +148,7 @@ async function tgImage(res,me,other){
  const nb=(cx,cy,c)=>{const g=x.createRadialGradient(cx,cy,10,cx,cy,380);g.addColorStop(0,c+"66");g.addColorStop(1,c+"00");x.fillStyle=g;x.fillRect(0,0,W,H)};nb(W*.3,H*.24,ca);nb(W*.7,H*.28,cb);
  const R=rng("tg-img|"+res.seed);for(let i=0;i<260;i++){x.globalAlpha=.25+R()*.75;x.fillStyle="#fff";x.beginPath();x.arc(R()*W,R()*H,R()*1.8+.3,0,6.283);x.fill()}x.globalAlpha=1;
  const gl=x.createLinearGradient(W*.3,0,W*.7,0);gl.addColorStop(0,ca);gl.addColorStop(.5,"#FFFFFF");gl.addColorStop(1,cb);x.strokeStyle=gl;x.lineWidth=6;x.lineCap="round";x.globalAlpha=.85;x.beginPath();x.moveTo(W*.34,360);x.lineTo(W*.66,360);x.stroke();x.globalAlpha=1;
- const [ia,ib]=await Promise.all([svgImage(gemSVG(me.g,me.seed,"tgia"),340,365),svgImage(gemSVG(other.g,other.seed,"tgib"),340,365)]);
+ const [ia,ib]=await Promise.all([gemDrawable(me.g,me.seed,"tgia",340,365),gemDrawable(other.g,other.seed,"tgib",340,365)]);
  x.drawImage(ia,W*.30-170,170,340,365);x.drawImage(ib,W*.70-170,170,340,365);
  x.textAlign="center";x.fillStyle="#DCE4F4";x.font=`600 30px ${SANS}`;x.fillText(me.name,W*.30,575);x.fillText(other.name,W*.70,575);
  x.fillStyle="#D8B465";x.font=`700 26px ${SANS}`;x.fillText("우 리  둘 의  결",W/2,660);

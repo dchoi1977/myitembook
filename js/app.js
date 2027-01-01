@@ -34,7 +34,7 @@ function App(){
   try{
    const p=await api.me(uid);if(!alive)return;
    if(!p){await api.logout();setGateMsg("초대 등록이 확인되지 않은 계정입니다. 초대 코드로 다시 등록해 주세요.");setSession(null);setRoute("gate");setBoot(false);return}
-   setProfile(p);tracker.uid=uid;errReporter.uid=uid;api.supportUrl().then(setSupportUrl);Promise.all([api.phase(),api.myConsent()]).then(([P,C])=>{if(!alive)return;setPh(P);setConsent(C);let later="";try{later=localStorage.getItem("mib_cont_later_"+uid)||""}catch(e){}if(P&&P.stage==="extended"&&C&&!extendAsked(C)&&later!==kstDay())setContOpen(true)});namesRef.current={...namesRef.current,[uid]:p};setNames(namesRef.current);
+   setProfile(p);tracker.uid=uid;errReporter.uid=uid;api.supportUrl().then(setSupportUrl);api.gemStyle().then(m=>{if(m)gpSet(m,p.role)});Promise.all([api.phase(),api.myConsent()]).then(([P,C])=>{if(!alive)return;setPh(P);setConsent(C);let later="";try{later=localStorage.getItem("mib_cont_later_"+uid)||""}catch(e){}if(P&&P.stage==="extended"&&C&&!extendAsked(C)&&later!==kstDay())setContOpen(true)});namesRef.current={...namesRef.current,[uid]:p};setNames(namesRef.current);
    const [row,its]=await Promise.all([api.loadStateRow(uid),api.loadItems(uid)]);if(!alive)return;const s=row?row.data:null;verRef.current=row?row.updated_at:null;
    const ns=normState(s);setSt(ns);setItems(its);loaded.current=true;hydratePhotos(its);
    track("app_open",{day:cbtDay(p.joined_at),w:window.innerWidth});

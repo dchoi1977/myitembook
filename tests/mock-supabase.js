@@ -10,7 +10,7 @@
   ],
   app_state: [], items: [], cards: [], friendships: [{ id: 1, requester: ME.id, addressee: "00000000-0000-0000-0000-00000000000b", status: "accepted", created_at: now() }],
   reactions: [], words: [], card_views: [], feed_events: [], notifications: [], announcements: [], feedback: [], events: [], reports: [],
-  settings: [{ key: "cbt_title", value: "MIB CBT 1기" }, { key: "support_url", value: "" }, ...(window.__PHASE ? [{ key: "phase", value: window.__PHASE }] : [])],
+  settings: [{ key: "cbt_title", value: "MIB CBT 1기" }, { key: "support_url", value: "" }, { key: "gem_style", value: { mode: window.__GEM || "off" } }, ...(window.__PHASE ? [{ key: "phase", value: window.__PHASE }] : [])],
   heart_notes: [], gem_shapes: [], role_models: [], card_requests: [], my_places: [], app_errors: []
  };
  let idSeq = 1000;

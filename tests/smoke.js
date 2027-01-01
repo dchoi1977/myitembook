@@ -44,6 +44,12 @@ async function scenario(browser, port, name, opts) {
     await step('agree', async () => { await page.click('text=동의하고 계속 쓰기'); await page.waitForSelector('.cont-ov', { state: 'detached', timeout: 6000 }) });
     await step('consent stored', async () => { const c = await page.evaluate(() => window.__CONSENT); if (!c || !c.extend || !c.extend.agree) throw new Error('not stored') });
   } else {
+    if (opts.photo) {
+      await step('photo gem baked', () => page.waitForFunction(() => { const i = document.querySelector('.gem.photo img'); return i && i.naturalWidth > 200 }, null, { timeout: 15000 }));
+      await step('turn off returns vector', async () => { await page.evaluate(() => gpSet('off', 'admin')); await page.waitForFunction(() => !document.querySelector('.gem.photo'), null, { timeout: 4000 }); await page.evaluate(() => gpSet('admin', 'admin')); await page.waitForSelector('.gem.photo') });
+      await step('hidden from testers', async () => { if (await page.evaluate(() => { gpSet('admin', 'tester'); const r = GP.on(); gpSet('admin', 'admin'); return r })) throw new Error('visible') });
+      await step('share drawable', async () => { const ok = await page.evaluate(async () => { const c = await gemDrawable({ stone: '호박', form: '군집', polish: 6 }, 'x', 'k', 340, 365); return c.width === 680 && c.getContext('2d').getImageData(340, 440, 1, 1).data[3] > 200 }); if (!ok) throw new Error('blank') });
+    }
     for (const tab of ['한 걸음', '소식', '친구', '나']) {
       await step('tab ' + tab, async () => { await page.locator(`button:has-text("${tab}")`).first().click({ timeout: 5000 }); await page.waitForTimeout(500) });
     }
@@ -61,6 +67,7 @@ srv.listen(0, '127.0.0.1', async () => {
   try {
     if (!which || which === 'mobile') bad += await scenario(browser, port, 'mobile', { device: 'Pixel 7' });
     if (!which || which === 'desktop') bad += await scenario(browser, port, 'desktop', {});
+    if (!which || which === 'photo') bad += await scenario(browser, port, 'photo', { device: 'Pixel 7', photo: true, init: { __GEM: 'admin' } });
     if (!which || which === 'phase') bad += await scenario(browser, port, 'phase', { device: 'Pixel 7', phase: true, init: { __PHASE: { stage: 'extended', cbt_end: '2026-11-17', label: '1기 연장 운영' } } });
   } finally { await browser.close(); srv.close() }
   console.log(bad ? `FAILED (${bad})` : 'ALL OK'); process.exit(bad ? 1 : 0);
