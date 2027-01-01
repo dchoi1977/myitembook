@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <style>
 /* Layout: one phone-width app column (결의 아틀리에) — ivory paper, petrol ink, sage support; framed on wide screens */
-:root{color-scheme:light;
+:root{color-scheme:light;--ts:env(safe-area-inset-top,0px);
   --paper:#F4F1E9; --paper-2:#E9E5DA; --card:#FBFAF5; --ink:#1F2A28; --ink-2:#465250; --ink-3:#66706E;
   --accent:#173D3B; --accent-bg:#173D3B; --on-accent:#F4F1E9; --sage:#A7B5A1; --sage-soft:#E4E9DF;
   --line:#D6DACF; --gold:#A87B2A; --gold-soft:#F3E7CC; --danger:#9A3B2E; --scrim:rgba(18,32,31,.42);
@@ -41,9 +41,9 @@
 *{box-sizing:border-box}
 html,body{height:100%}body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
-#root{min-height:100%}
-.app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--paper);display:flex;flex-direction:column;position:relative}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--ts);z-index:30;background:var(--paper)}
+#root{min-height:100%;padding-top:var(--ts)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;min-height:calc(100dvh - var(--ts));background:var(--paper);display:flex;flex-direction:column;position:relative}
 @media (min-width:640px){
   body{background:var(--paper-2)}
   .app{margin-block:24px;min-height:calc(100dvh - 48px);border-radius:28px;box-shadow:0 0 0 1px var(--line),0 40px 80px -40px rgba(10,30,28,.35);overflow:clip}
@@ -67,7 +67,7 @@ p{margin:0}
 .grow{flex:1;min-width:0}
 
 /* top bar */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px;border-bottom:1px solid var(--line)}
+.top{position:sticky;top:var(--ts);z-index:8;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px;border-bottom:1px solid var(--line)}
 .logo{font-family:var(--serif);font-weight:700;font-size:23px;color:var(--accent);letter-spacing:.01em;line-height:1}
 .logo small{font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:var(--ink-3);font-weight:700;margin-left:8px;vertical-align:middle}
 .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--accent);display:inline-grid;place-items:center;cursor:pointer}
@@ -157,7 +157,7 @@ textarea{min-height:110px;resize:vertical}
 .id-cat{padding:10px 6px;border-radius:16px}
 .id-cat,.id-form,.lk-panel,.rs-res,.aw-shelfwrap+.stack,.panel{scroll-margin-top:76px}
 @media (prefers-reduced-motion: reduce){.focus-pulse{animation:none;box-shadow:0 0 0 3px rgba(216,180,101,.85)}}
-.gem-hero{position:relative;min-height:calc(100svh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:-18px -18px 0;padding:18px 16px 56px;overflow:hidden;isolation:isolate}
+.gem-hero{position:relative;min-height:calc(100svh - 150px - var(--ts));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:-18px -18px 0;padding:18px 16px 56px;overflow:hidden;isolation:isolate}
 .gem-hero.desk{min-height:0;margin:0;border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.6) inset;padding:24px 16px 40px;border-radius:28px}
 .hero-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 50% 44%,var(--hero-glow),transparent 72%),radial-gradient(120% 70% at 50% 110%,var(--hero-deep),transparent 70%),var(--paper);border-radius:inherit;animation:heroBreath 7s ease-in-out infinite alternate}
 @keyframes heroBreath{from{opacity:.86}to{opacity:1}}
@@ -232,7 +232,7 @@ textarea{min-height:110px;resize:vertical}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;justify-content:center}
 .sheet-inner{width:100%;max-width:440px;height:100%;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
-.sheet-head{display:flex;align-items:center;gap:10px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px;border-bottom:1px solid var(--line);background:var(--paper)}
+.sheet-head{display:flex;align-items:center;gap:10px;padding-block:calc(10px + var(--ts)) 10px;border-bottom:1px solid var(--line);background:var(--paper)}
 .sheet-head h2{font-size:18px;flex:1}
 .sheet-body{flex:1;overflow-y:auto;padding-block:18px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
 
@@ -459,7 +459,7 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:p
 .evo-actions{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin-top:10px}
 .evo-actions .btn{background:#F4F1E9;color:#173D3B;border-color:#F4F1E9}
 .evo-actions .btn.ghost{background:transparent;color:#F4F1E9;border-color:rgba(244,241,233,.35)}
-.evo-skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;background:none;border:1px solid rgba(244,241,233,.3);color:rgba(244,241,233,.8);font:inherit;font-size:12.5px;border-radius:999px;padding:6px 12px;cursor:pointer;z-index:3}
+.evo-skip{position:absolute;top:calc(14px + var(--ts));right:16px;background:none;border:1px solid rgba(244,241,233,.3);color:rgba(244,241,233,.8);font:inherit;font-size:12.5px;border-radius:999px;padding:6px 12px;cursor:pointer;z-index:3}
 .evo.tone-mark{background:radial-gradient(circle at 50% 38%,#26365A 0%,#141D33 48%,#080B14 100%)}
 .evo.tone-away{background:radial-gradient(circle at 50% 30%,#2C4A47 0%,#14211F 55%,#090F0E 100%);justify-content:center;gap:14px}
 .evo-away{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:340px}
@@ -714,7 +714,7 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:p
 /* 3D gem */
 .g3-btn{border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .g3{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#22403B 0%,#102321 70%);color:#F4F1E9;padding:20px;animation:evoIn .3s ease}
-.g3-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(244,241,233,.25);background:rgba(255,255,255,.06);color:#F4F1E9;font-size:16px;cursor:pointer}
+.g3-x{position:absolute;top:calc(16px + var(--ts));right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(244,241,233,.25);background:rgba(255,255,255,.06);color:#F4F1E9;font-size:16px;cursor:pointer}
 .g3-eyebrow{font-size:11px;letter-spacing:.24em;color:#D9B36A;font-weight:700}
 .g3-stage{position:relative;width:min(88vw,460px);height:min(88vw,460px)}
 .g3-canvas{position:absolute;inset:0;cursor:grab;touch-action:none}.g3-canvas:active{cursor:grabbing}.g3-canvas canvas{display:block;width:100%!important;height:100%!important}
@@ -888,9 +888,9 @@ button.crest{cursor:pointer;border-radius:12px}button.crest:hover{background:rgb
 /* card showcase: a card on a deck, flip front/back */
 .cardview-btn{background:linear-gradient(135deg,#173D3B,#2F5D58);color:#FFF4D6;border-color:#173D3B;letter-spacing:.02em;box-shadow:0 10px 24px -14px rgba(23,61,59,.8)}
 .cardview-btn span{color:#D8B465;margin-right:4px}
-.cs{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 40%,#24524E 0%,#0F2523 55%,#060E0D 100%);color:#F4F1E9;animation:evoIn .25s ease both;overflow:hidden}
+.cs{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + var(--ts)) 16px calc(18px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 40%,#24524E 0%,#0F2523 55%,#060E0D 100%);color:#F4F1E9;animation:evoIn .25s ease both;overflow:hidden}
 .cs::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,226,160,.16),transparent 45%);pointer-events:none}
-.cs-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.cs-top{position:absolute;top:calc(12px + var(--ts));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .cs-eyebrow{font-size:11px;letter-spacing:.3em;font-weight:700;color:#D8B465}
 .cs-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(244,241,233,.3);background:rgba(255,255,255,.06);color:#F4F1E9;font-size:16px;cursor:pointer}
 .cs-stage{--cw:min(84vw,420px,calc((100vh - 230px)*.8));position:relative;width:var(--cw);height:calc(var(--cw)*1.25);perspective:1600px;margin-top:22px}
@@ -971,7 +971,7 @@ button.crest{cursor:pointer;border-radius:12px}button.crest:hover{background:rgb
 .segs.mini button{padding:6px 11px;font-size:13px;border-radius:0;margin-left:-1px}
 .segs.mini button:first-child{border-radius:10px 0 0 10px;margin-left:0}.segs.mini button:last-child{border-radius:0 10px 10px 0}
 /* tester support */
-.topbar-note{position:sticky;top:0;z-index:35;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;padding:9px 16px;border:0;border-bottom:1px solid var(--line);background:var(--accent-bg);color:var(--on-accent);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.topbar-note{position:sticky;top:var(--ts);z-index:35;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;padding:9px 16px;border:0;border-bottom:1px solid var(--line);background:var(--accent-bg);color:var(--on-accent);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
 .topbar-note.warn{background:var(--gold-soft);color:var(--ink);cursor:default}
 .topbar-note.warn .btn{white-space:nowrap}
 .crash{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
@@ -1136,7 +1136,7 @@ body:has(.tg) .tabbar,body:has(.tg) .fab,body:has(.gn) .tabbar,body:has(.gn) .fa
 .tg-neb{position:absolute;inset:-20%;background:radial-gradient(40% 30% at 30% 40%,color-mix(in srgb,var(--ca) 35%,transparent),transparent 70%),radial-gradient(38% 32% at 72% 58%,color-mix(in srgb,var(--cb) 35%,transparent),transparent 70%);filter:blur(30px);opacity:.55;animation:tgNeb 22s ease-in-out infinite alternate}
 @keyframes tgNeb{to{transform:translate(3%,-2%) scale(1.08)}}
 .tg-stars{position:absolute;inset:0;width:100%;height:100%}
-.tg-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#C9D3E6}
+.tg-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + var(--ts)) 16px 14px;color:#C9D3E6}
 .tg-stage{position:relative;z-index:2;flex:1;min-height:0;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
 .tg-gem{position:absolute;top:50%;display:flex;flex-direction:column;align-items:center;gap:6px;transition:left 1.5s cubic-bezier(.3,.9,.2,1),transform 1.5s cubic-bezier(.3,.9,.2,1),filter 1s}
 .tg-gem.a{left:24%;transform:translate(-50%,-62%) scale(.72)}.tg-gem.b{left:76%;transform:translate(-50%,-38%) scale(.72)}
@@ -1263,10 +1263,12 @@ html:fullscreen{background:var(--paper);overflow:auto}
 .hero-mirror{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%) scaleY(-1);opacity:.5;-webkit-mask:linear-gradient(0deg,#000,rgba(0,0,0,.25) 22%,transparent 40%);mask:linear-gradient(0deg,#000,rgba(0,0,0,.25) 22%,transparent 40%)}.hero-mirror .gem.summon,.hero-mirror .gem:not(.photo),.hero-mirror .fx{display:none!important}.gp-on .gem-hero .hero-name,.gp-on .gem-hero .hero-cue,.gp-on .gem-hero .hero-hover{z-index:2}.gp-on .gem-hero .hero-name{position:relative}
 .gp-on .hero-stage{animation-name:heroFade}@keyframes heroFade{from{opacity:0}}
 .gp-on .mygems{background:linear-gradient(180deg,rgba(255,214,150,.14),rgba(0,0,0,.34)),var(--rl-wood,#2E2015) center/300px;box-shadow:inset 0 0 0 1px rgba(216,180,101,.45),inset 0 0 50px rgba(0,0,0,.55),0 18px 40px -24px rgba(10,30,28,.6)}
-.gp-on .mg-tray{gap:10px 8px;padding:14px 12px;border:3px solid transparent;border-radius:16px;background:linear-gradient(180deg,rgba(0,0,0,.34),transparent 26%,rgba(0,0,0,.22)) padding-box,var(--rl-velvet,linear-gradient(#0E3A36,#0E3A36)) padding-box,linear-gradient(135deg,#7A4E12,#FFEFB8 22%,#C08A2C 40%,#7A4E12 60%,#EBC262 80%,#7A4E12) border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.gp-on .mg-tray{gap:10px 8px;padding:14px 12px;border:3px solid transparent;border-radius:16px;background:linear-gradient(180deg,rgba(0,0,0,.34),transparent 26%,rgba(0,0,0,.22)) padding-box,var(--rl-velvet,linear-gradient(#0E3A36,#0E3A36)) 50%/cover padding-box,linear-gradient(135deg,#7A4E12,#FFEFB8 22%,#C08A2C 40%,#7A4E12 60%,#EBC262 80%,#7A4E12) border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .gp-on .mg-slot{border:0;border-radius:18px;background:radial-gradient(ellipse 46% 36% at 50% 40%,rgba(0,0,0,.5),rgba(0,0,0,.26) 62%,rgba(255,255,255,.07) 84%,transparent 100%)}.gp-on .mg-slot.empty{opacity:.8}
 .gp-on .mg-slot:not(.empty):not(.add) .mg-gem{background:radial-gradient(ellipse 40% 10% at 50% 86%,rgba(0,0,0,.6),transparent)}.gp-on .mg-plus{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;margin-bottom:8px;border:1.5px solid rgba(235,194,98,.7);background:rgba(0,0,0,.25);color:#FFE9B0}
 @media (prefers-reduced-motion:reduce){.hero-beam{animation:none!important}}
+/* 폰 전체화면: 상태 표시줄이 사라진 자리에 앞 카메라가 있으므로 그만큼 비우고, 대신 머리줄을 낮춘다 */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:639px){:root.fs{--ts:max(env(safe-area-inset-top,0px),34px)}.fs .top{padding-block:6px 8px}.fs .gn{padding-top:var(--ts)}.fs .cont-ov{padding-top:calc(16px + var(--ts))}.fs .top .iconbtn{width:38px;height:38px}}
 </style>
 </head>
 <body>
@@ -1277,44 +1279,44 @@ html:fullscreen{background:var(--paper);overflow:auto}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=139"></script>
-<script src="js/core.js?v=139"></script>
-<script src="js/gemphoto.js?v=139"></script>
-<script src="js/gemfx.js?v=139"></script>
-<script src="js/relief.js?v=139"></script>
-<script src="js/zodiac.js?v=139"></script>
-<script src="js/stage.js?v=139"></script>
-<script src="js/api.js?v=139"></script>
-<script src="js/support.js?v=139"></script>
-<script src="js/avatars.js?v=139"></script>
-<script src="js/links.js?v=139"></script>
-<script src="js/traces.js?v=139"></script>
-<script src="js/resume.js?v=139"></script>
-<script src="js/honors.js?v=139"></script>
-<script src="js/google.js?v=139"></script>
-<script src="js/screens.js?v=139"></script>
-<script src="js/social.js?v=139"></script>
-<script src="js/ops.js?v=139"></script>
-<script src="js/quick.js?v=139"></script>
-<script src="js/heart.js?v=139"></script>
-<script src="js/evolve.js?v=139"></script>
-<script src="js/achieve.js?v=139"></script>
-<script src="js/bonds.js?v=139"></script>
-<script src="js/gems.js?v=139"></script>
-<script src="js/gemnews.js?v=139"></script>
-<script src="js/mindnotes.js?v=139"></script>
-<script src="js/showcase.js?v=139"></script>
-<script src="js/ask.js?v=139"></script>
-<script src="js/places.js?v=139"></script>
-<script src="js/updates.js?v=139"></script>
-<script src="js/insignia.js?v=139"></script>
-<script src="js/gem3d.js?v=139"></script>
-<script src="js/gem3dphoto.js?v=139"></script>
-<script src="js/gemwhy.js?v=139"></script>
-<script src="js/together.js?v=139"></script>
-<script src="js/grow.js?v=139"></script>
-<script src="js/samples.js?v=139"></script>
-<script src="js/continue.js?v=139"></script>
-<script src="js/app.js?v=139"></script>
+<script src="js/config.js?v=140"></script>
+<script src="js/core.js?v=140"></script>
+<script src="js/gemphoto.js?v=140"></script>
+<script src="js/gemfx.js?v=140"></script>
+<script src="js/relief.js?v=140"></script>
+<script src="js/zodiac.js?v=140"></script>
+<script src="js/stage.js?v=140"></script>
+<script src="js/api.js?v=140"></script>
+<script src="js/support.js?v=140"></script>
+<script src="js/avatars.js?v=140"></script>
+<script src="js/links.js?v=140"></script>
+<script src="js/traces.js?v=140"></script>
+<script src="js/resume.js?v=140"></script>
+<script src="js/honors.js?v=140"></script>
+<script src="js/google.js?v=140"></script>
+<script src="js/screens.js?v=140"></script>
+<script src="js/social.js?v=140"></script>
+<script src="js/ops.js?v=140"></script>
+<script src="js/quick.js?v=140"></script>
+<script src="js/heart.js?v=140"></script>
+<script src="js/evolve.js?v=140"></script>
+<script src="js/achieve.js?v=140"></script>
+<script src="js/bonds.js?v=140"></script>
+<script src="js/gems.js?v=140"></script>
+<script src="js/gemnews.js?v=140"></script>
+<script src="js/mindnotes.js?v=140"></script>
+<script src="js/showcase.js?v=140"></script>
+<script src="js/ask.js?v=140"></script>
+<script src="js/places.js?v=140"></script>
+<script src="js/updates.js?v=140"></script>
+<script src="js/insignia.js?v=140"></script>
+<script src="js/gem3d.js?v=140"></script>
+<script src="js/gem3dphoto.js?v=140"></script>
+<script src="js/gemwhy.js?v=140"></script>
+<script src="js/together.js?v=140"></script>
+<script src="js/grow.js?v=140"></script>
+<script src="js/samples.js?v=140"></script>
+<script src="js/continue.js?v=140"></script>
+<script src="js/app.js?v=140"></script>
 </body>
 </html>
