@@ -104,8 +104,8 @@ function SampleGallery({onClose,toast,mine}){useBackLayer(onClose);
  </div>`}
 
 /* a small strip that opens the gallery (Friends tab) */
-function SampleStrip({onOpen}){const list=useMemo(()=>SAMPLE_PEOPLE.slice(0,6).map(p=>sampleState(p)),[]);
- return html`<button className="panel sg-strip" onClick=${onOpen}><span className="eyebrow">SAMPLE ATELIERS</span><span className="grow"><b>샘플 아틀리에 24곳 둘러보기</b><br/><span className="small muted">젬이 어떻게 자라는지 미리 보세요</span></span><span className="sg-strip-gems">${list.map(x=>html`<span key=${x.p.id}><${GemView} g=${x.card.gem} seed=${x.card.gemName} size=${34}/></span>`)}</span></button>`}
+function SampleStrip({onOpen}){const list=useMemo(()=>[0,3,5].map(i=>SAMPLE_PEOPLE[i]).filter(Boolean).map(p=>sampleState(p)),[]);
+ return html`<button className="panel sg-strip" onClick=${onOpen}><span className="eyebrow">SAMPLE ATELIERS</span><span className="grow"><b>샘플 아틀리에 24곳 둘러보기</b><br/><span className="small muted">젬이 어떻게 자라는지 미리 보세요</span></span><span className="sg-strip-gems">${list.map(x=>html`<span key=${x.p.id}><${GemView} g=${x.card.gem} seed=${x.card.gemName} size=${92}/></span>`)}</span></button>`}
 
 /* ── 샘플 젬처럼 되려면 — 그 젬의 각 요소가 무엇으로 생겼는지, 나는 지금 어디쯤인지 ── */
 function sampleHowRows(x,mine){

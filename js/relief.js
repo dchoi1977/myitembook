@@ -2,7 +2,7 @@
 /* MIB · 실사 부조 — 배지·트로피·메달·기념패·휘장·관계 아이콘을 실물처럼 굽는다.
    도형으로 높이 지도를 쌓고, 스튜디오 조명이 비친 금속·에나멜·원석·나무·천의 빛을 픽셀마다 계산한다.
    실사 젬과 같은 스위치(GP.on())를 쓰고, 굽기 전·실패 시에는 원래 벡터 그림이 그대로 보인다. */
-const RL_VER="1";
+const RL_VER="2";
 /* 금속: 어두운 곳 → 밝은 곳으로 가는 색 */
 const RL_PAL={gold:["#2A1703","#7A4E12","#C08A2C","#EBC262","#FFEFB8","#FFFFFF"],silver:["#15191D","#4E5962","#8F9BA5","#C9D2D9","#F1F5F8","#FFFFFF"],bronze:["#220E04","#6A3415","#A9622F","#D99863","#FBDDBD","#FFFFFF"],rose:["#2C0E0A","#7E3A2C","#C07A5E","#EDB99C","#FFEADB","#FFFFFF"],violet:["#170C26","#4C3273","#8361B8","#BCA0E4","#EEE2FF","#FFFFFF"],ice:["#0E1E2C","#3A6C8E","#7FB4D2","#BFE2F2","#F0FBFF","#FFFFFF"],steel:["#0F1824","#3A506C","#7790AE","#B4C7DC","#EAF2FA","#FFFFFF"]};
 const RL_IDX=Object.keys(RL_PAL),rlHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -59,7 +59,9 @@ const rlCoinMetal=mk=>({"금":"gold","골드":"gold","은":"silver","실버":"si
 /* ── 배지 (60×60) ── */
 const RL_BADGE={common:"silver",rare:"steel",epic:"rose",legend:"gold"},RL_JEWEL={rare:"#2F6FD0",epic:"#8E4FD0",legend:"#F3F8FF"};
 const RL_GSTONE={"지속":"jade","도약":"amber","회복":"jade","함께":"rose","속마음":"amethyst","발자취":"lapis","물길":"lapis","휘장":"agate","명예":"amber","연륜":"agate","비밀":"amethyst"};
-async function rlBadge(px,{rar,g,glyph:gl,secret,on,frame}){const R=new Relief(60,60,px),pal=RL_BADGE[rar]||"silver",tier={common:0,rare:1,epic:2,legend:3}[rar]||0;await R.svg({o:medalShape(rar)+' fill="#fff"/>',g:secret&&!on?"<g/>":strokeG(gl,17.1,17.1,.86,3.1)});const P=on?{pal}:{rgb:PLASTER,gloss:0};
+/* 작은 자리용: 장식을 덜고 문양을 키우고 바탕을 밝게 */
+async function rlBadgeMini(px,{rar,g,glyph:gl}){const R=new Relief(60,60,px),pal=RL_BADGE[rar]||"silver";await R.svg({o:medalShape(rar)+' fill="#fff"/>',g:strokeG(gl,13.2,13.2,1.12,3.5)});R.add(R.m.o,{h:3,bev:3,pal});const f=discM(R,30,30,23),T=await rlStone(RL_GSTONE[g]||"jade",R.w,R.h);R.add(ringM(R,30,30,22.6,24),{h:-.9,bev:.7,prof:"smooth",keep:1});R.add(f,{h:0,set:.9,tex:rlTint(T,mix(GROUPS[g]||"#465250","#FFFFFF",.26),.1),gloss:.9});dome(R,f,30,30,23.1,2);R.add(R.m.g,{h:2.6,bev:1.9,pal:"gold",cast:2.4});for(let i=0;i<R.n;i++)if(R.M[i]>=0)R.R[i]=.35;return R.shade()}
+async function rlBadge(px,{rar,g,glyph:gl,secret,on,frame,mini}){if(mini)return rlBadgeMini(px,{rar,g,glyph:gl});const R=new Relief(60,60,px),pal=RL_BADGE[rar]||"silver",tier={common:0,rare:1,epic:2,legend:3}[rar]||0;await R.svg({o:medalShape(rar)+' fill="#fff"/>',g:secret&&!on?"<g/>":strokeG(gl,17.1,17.1,.86,3.1)});const P=on?{pal}:{rgb:PLASTER,gloss:0};
  if(secret&&!on)R.m.g=R.text("?",30,31,24);
  R.add(R.m.o,{h:2.6,bev:2.2,...P});if(tier===3){/* 햇살 이랑 */for(let j=0,k=0;j<R.h;j++)for(let i=0;i<R.w;i++,k++){const x=(i+.5)/R.s-30,y=(j+.5)/R.s-30,d=Math.hypot(x,y);if(d>22.6&&R.A[k]>.5)R.H[k]+=.34*R.s*Math.sin(Math.atan2(y,x)*48)}}
  R.add(ringM(R,30,30,21.3,23.1),{h:-1.1,bev:.8,prof:"smooth",keep:1});
@@ -130,7 +132,8 @@ let rlDecoDone=false;
 async function rlDeco(){if(rlDecoDone)return;rlDecoDone=true;try{const put=async(n,c,q)=>{const b=await new Promise(r=>c.toBlob(r,"image/webp",q||.86));document.documentElement.style.setProperty(n,`url(${URL.createObjectURL(b)})`)};
   const f=document.createElement("canvas");f.width=f.height=96;gfxFlare(f.getContext("2d"),48,48,37,"#FFC95E",1);await put("--rl-spark",f);
   const R=new Relief(120,8,960),all=R.fn(()=>1);const g=rlWood({w:R.w,h:R.h},"shelf");R.add(all,{h:0,tex:g,gloss:.5});for(let j=0,k=0;j<R.h;j++)for(let i=0;i<R.w;i++,k++){const y=(j+.5)/R.s;R.H[k]=(y<1?-(1-y)*(1-y)*1.6:y>6.4?-(y-6.4)*(y-6.4)*.8:0)*R.s;if(y>5.1&&y<5.9)R.M[k]=0,R.H[k]+=.35*R.s*Math.sin((y-5.1)/.8*Math.PI),R.R[k]=.2;if(y<2.4)for(let q=0;q<3;q++)R.C[k*3+q]*=1.35}await put("--rl-plank",R.shade());
-  const B=gfxNoise(300,300,"backwood",3,4),F=gfxNoise(300,300,"backfib",46,2);await put("--rl-wood",gfxPaint(300,300,(u,v,i)=>{const t=.5+.5*Math.sin((u*2+B[i]*2.2)*15),s=(Math.floor(u*4)%2?.9:1)*(Math.abs(u*4-Math.round(u*4))<.014?.45:1);return [...gfxMix([30,18,10],[74,46,26],clamp(t*.55+F[((v*300|0)>>3)*300+(u*300|0)]*.45,0,1)).map(q=>q*s),1]}),.8)}catch(e){}}
+  const B=gfxNoise(300,300,"backwood",3,4),F=gfxNoise(300,300,"backfib",46,2);{/* 벨벳: 짧은 털의 결이 방향에 따라 밝고 어둡게 */const V=gfxNoise(320,320,"velvet",5,3),H=gfxNoise(320,320,"pile",120,2);await put("--rl-velvet",gfxPaint(320,320,(u,v,i)=>{const t=clamp(.28+(V[i]-.5)*1.1+(H[i]-.5)*.5,0,1);return [...gfxMix([5,30,28],[28,92,82],t),1]}),.8)}
+  await put("--rl-wood",gfxPaint(300,300,(u,v,i)=>{const t=.5+.5*Math.sin((u*2+B[i]*2.2)*15),s=(Math.floor(u*4)%2?.9:1)*(Math.abs(u*4-Math.round(u*4))<.014?.45:1);return [...gfxMix([30,18,10],[74,46,26],clamp(t*.55+F[((v*300|0)>>3)*300+(u*300|0)]*.45,0,1)).map(q=>q*s),1]}),.8)}catch(e){}}
 function rlMode(){const on=typeof GP!=="undefined"&&GP.on();document.documentElement.classList.toggle("gp-on",on);if(on)setTimeout(rlDeco,300)}
 window.addEventListener("mib:gemstyle",rlMode);rlMode();
 
@@ -145,7 +148,7 @@ async function rlStore(k,b){try{const c=await caches.open("mib-relief"),u="https
 function rlImage(kind,spec,px){const k=rlKey(kind,spec,px);if(rlDone.has(k))return Promise.resolve(rlDone.get(k));if(rlWait.has(k))return rlWait.get(k);const p=(async()=>{let b=await rlStore(k);if(!b){const job=rlChain.then(()=>rlCanvas(kind,spec,px));rlChain=job.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,8)));const c=await job;b=await new Promise((res,rej)=>c.toBlob(v=>v?res(v):rej(new Error("relief_blob")),"image/webp",.93));rlStore(k,b)}const u=URL.createObjectURL(b);rlDone.set(k,u);return u})().finally(()=>rlWait.delete(k));rlWait.set(k,p);return p}
 /* 카드 이미지용 */
 async function rlDrawable(kind,spec,px){if(typeof GP==="undefined"||!GP.on())return null;try{const u=await rlImage(kind,spec,px);const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=u});return im}catch(e){return null}}
-const rlBadgeSpec=(b,on,frame)=>on?{rar:b.rar,g:b.g,glyph:b.glyph,on:1,frame:frame||0}:{rar:b.rar,glyph:b.secret?"":b.glyph,secret:b.secret?1:0,on:0},rlAwardSpec=a=>({kind:a.kind||"trophy",tier:a.tier||"",year:a.kind==="trophy"||!a.kind?String(a.year||"").slice(0,4):""}),rlCrestSpec=e=>({cat:e.cat,type:e.type,name:e.name||"",tier:e.tier||"",sym:e.sym||"auto",...(e.cat==="home"?{lv:e.lv!=null?e.lv:homeLv(homeDays(e))}:{})});
+const rlBadgeSpec=(b,on,frame,mini)=>on?{...(mini?{mini:1}:{}),rar:b.rar,g:b.g,glyph:b.glyph,on:1,frame:frame||0}:{rar:b.rar,glyph:b.secret?"":b.glyph,secret:b.secret?1:0,on:0},rlAwardSpec=a=>({kind:a.kind||"trophy",tier:a.tier||"",year:a.kind==="trophy"||!a.kind?String(a.year||"").slice(0,4):""}),rlCrestSpec=e=>({cat:e.cat,type:e.type,name:e.name||"",tier:e.tier||"",sym:e.sym||"auto",...(e.cat==="home"?{lv:e.lv!=null?e.lv:homeLv(homeDays(e))}:{})});
 /* 화면에 들어올 때 굽는다 → [ref, 주소] */
 function useRelief(kind,spec,width){const ref=useRef(null);const [on,setOn]=useState(()=>typeof GP!=="undefined"&&GP.on());const [see,setSee]=useState(false);const [bad,setBad]=useState("");const [u,setU]=useState(null);useEffect(()=>{const f=()=>setOn(GP.on());window.addEventListener("mib:gemstyle",f);return()=>window.removeEventListener("mib:gemstyle",f)},[]);
  const px=on&&spec?rlPx(width):0,k=px?rlKey(kind,spec,px):"";useEffect(()=>{if(!k||see)return;const el=ref.current;if(!el||!window.IntersectionObserver){setSee(true);return}const o=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){setSee(true);o.disconnect()}},{rootMargin:"240px"});o.observe(el);return()=>o.disconnect()},[k,see]);

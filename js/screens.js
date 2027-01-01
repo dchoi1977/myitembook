@@ -168,8 +168,8 @@ function GemHero({st,stats,onOpen}){
  const stn=STONES[g.stone]||STONES["오팔"];const glow=hueShift(stn.light==="#FFFFFF"?stn.tint:stn.light,0,.1);
  const z=myZodiac(st);
  return html`<section className=${"gem-hero"+(desk?" desk":"")} style=${{...(desk?{height:heroH+"px"}:{}),"--hero-glow":`rgba(${hex2rgb(glow).join(",")},.46)`,"--hero-deep":`rgba(${hex2rgb(stn.deep).join(",")},.14)`}} aria-label=${gemName(g)}>
-  <div className="hero-bg" aria-hidden="true"></div>
-  <div className="hero-stage">${z&&html`<div className="hero-sky"><${ZodiacSky} z=${z} size=${Math.round(size*.98)}/></div>`}<button className="hero-gem" onClick=${()=>onOpen((typeof uiOpen!=="function"||uiOpen("gem3d"))?"gem3d":"gemwhy")} aria-label=${gemName(g)+" 젬 크게 보기"}><${GemView} g=${g} seed=${st.createdAt} size=${size}/></button></div>
+  <div className="hero-bg" aria-hidden="true"><i className="hero-beam"></i></div>
+  <div className="hero-stage">${z&&html`<div className="hero-sky"><${ZodiacSky} z=${z} size=${Math.round(size*.98)}/></div>`}<button className="hero-gem" onClick=${()=>onOpen((typeof uiOpen!=="function"||uiOpen("gem3d"))?"gem3d":"gemwhy")} aria-label=${gemName(g)+" 젬 크게 보기"}><${GemView} g=${g} seed=${st.createdAt} size=${size}/></button><div className="hero-table" aria-hidden="true" style=${{top:Math.round(size*.925)+"px"}}><span className="hero-mirror" style=${{width:size,height:Math.round(size*1.075),marginTop:-Math.round(size*.147)}}><${GemView} g=${g} seed=${st.createdAt} size=${size}/></span></div></div>
   <h1 className="hero-name serif">${gemName(g)}</h1>
   <div className="hero-hover"><span className="chip gold">연마 ${stage}단계 · ${STAGES[stage]}</span><button className="linkbtn small" onClick=${()=>onOpen("gemwhy")}>왜 이런 모양일까 ›</button></div>
   <button className="hero-cue" onClick=${e=>{e.currentTarget.blur();const el=document.querySelector(".hero-next");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}} aria-label="아래로 내려 보기"><span></span></button>

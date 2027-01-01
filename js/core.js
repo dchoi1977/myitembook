@@ -494,7 +494,7 @@ function medalSVG(b,earned,frame,id){const c=GROUPS[b.g]||"#465250";const M=MEDA
  <g transform="translate(17,17) scale(.866)" fill="none" stroke="#FFFBF0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${glyph(b.glyph)}</g>
  <path d="M11.5 26.500a19 19 0 0 1 37 0c-9-6.5-28-6.5-37 0z" fill="url(#${id}gl)" clip-path="url(#${id}cp)"/>
  <path d="M12.8 22a18.6 18.6 0 0 1 9.4-9.6" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><circle cx="44.5" cy="43" r="1" fill="#FFFFFF" opacity=".35"/>${pips}${gems}</svg>`}
-function Medal({b,earned,frame=0,size=60}){const [rr,ru,rw]=useRelief("badge",rlBadgeSpec(b,earned,frame),size);const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
+function Medal({b,earned,frame=0,size=60}){const [rr,ru,rw]=useRelief("badge",rlBadgeSpec(b,earned,frame,size<=36),size<=36?size*1.9:size);const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
  if(ru)return html`<span ref=${rr} className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}}>${RlPic(ru)}</span>`;
  return html`<span ref=${rr} className=${"medal"+(rw?" rl-wait":"")} aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
 

@@ -1,7 +1,9 @@
 "use strict";
 /* MIB CBT · app shell — session, state sync, routing, sheets */
 const EMPTY_SOC={friendships:[],wordsTo:[],wordsFrom:[],reactTo:[],reactFrom:[],feedback:[]};
-function App(){
+/* 내려 읽는 동안 의견 버튼은 동그랗게 작아져 글과 버튼을 덜 가린다 */
+function useScrolled(y){const [on,setOn]=useState(false);useEffect(()=>{const f=()=>setOn(window.scrollY>y);window.addEventListener("scroll",f,{passive:true});return()=>window.removeEventListener("scroll",f)},[]);return on}
+function App(){const fabMini=useScrolled(60);
  const [boot,setBoot]=useState(true);const [session,setSession]=useState(null);const [profile,setProfile]=useState(null);const [gateMsg,setGateMsg]=useState("");
  const [st,setSt]=useState(null);const [items,setItems]=useState([]);
  const [demo,setDemo]=useState(false);const [real,setReal]=useState(null);const desk=useDesktop();
@@ -197,7 +199,7 @@ function App(){
 
  const unread=notes.filter(n=>!n.read_at).length;
  let annSeen=0;try{annSeen=Number(localStorage.getItem("mib-ann-seen")||0)}catch(e){}
- const newAnn=anns.length&&anns[0].id>annSeen;
+ const newAnn=anns.length>0&&anns[0].id>annSeen;
  const contEl=contOpen&&ph&&consent&&!demo&&html`<${ContinueSheet} ph=${ph} consent=${consent} toast=${toast} demo=${demo} onDone=${c=>{setConsent(c||consent);setContOpen(false)}} onLater=${()=>{try{localStorage.setItem("mib_cont_later_"+uid,kstDay())}catch(e){}setContOpen(false)}} onData=${()=>{setContOpen(false);setSheet("data")}}/>`;
  const contBar=!contOpen&&!demo&&ph&&ph.stage==="extended"&&consent&&!extendDone(consent)&&route==="home"&&html`<${ContinueBar} ph=${ph} onOpen=${()=>setContOpen(true)}/>`;
  const header=html`<header className="top wrap"><div className="logo">mib<small>${MIB_CONFIG.cohort}</small></div><div className="row" style=${{gap:"8px",flexWrap:"nowrap"}}>
@@ -279,7 +281,7 @@ function App(){
  const newStep=!!st&&seenT.step!==tdy&&(!(st.steps.done||[]).includes(tdy)||!(st.logs||[]).some(l=>l.day===tdy));
  const newTabs={me:!desk&&!!st&&typeof hasNewUpdate==="function"&&hasNewUpdate(st),friends:newFriend&&tab!=="friends",feed:newFeed&&tab!=="feed",step:newStep&&tab!=="step"};
  const tabs=route==="home"&&st.analysis&&html`<nav className="tabbar" aria-label="메인">${[["me","나","me"],["step","한 걸음","step"],["feed","소식","feed"],["friends","친구","people"]].map(([k,t,ic])=>html`<button key=${k} className="tab" aria-current=${tab===k?"page":undefined} onClick=${()=>{setTab(k);setSheet(null);window.scrollTo(0,0)}}><${Ico} n=${ic}/>${t}${newTabs[k]?html`<span className="upd-new tabnew" aria-label="새 소식">NEW</span>`:k==="friends"&&soc.friendships.some(f=>f.status==="pending"&&f.addressee===uid)?html`<i className="tabdot" aria-label="새 친구 요청"></i>`:null}</button>`)}</nav>`;
- const fab=!demo&&!fbOpen&&route!=="reading"&&html`<button className=${"fab"+(tabs?" up":"")} onClick=${openFeedback} aria-label="이 화면에 대한 의견 보내기"><${Ico} n="chat"/>의견</button>`;
+ const fab=!demo&&!fbOpen&&route!=="reading"&&html`<button className=${"fab"+(tabs?" up":"")+(fabMini?" mini":"")} onClick=${openFeedback} aria-label="이 화면에 대한 의견 보내기"><${Ico} n="chat"/><span className="fab-t">의견</span></button>`;
  const pending=soc.friendships.some(f=>f.status==="pending"&&f.addressee===uid);
  const asPage=!!(desk&&sheet&&PAGE_KEYS.includes(String(sheet).split(":")[0]));
  if(desk&&route==="home"&&st.analysis)return html`<div className="app desk">${header}${contBar}${demoBar}<div className="shell"><${DeskSide} page=${asPage?String(sheet).split(":")[0]:null} newTabs=${newTabs} updNew=${typeof hasNewUpdate==="function"&&hasNewUpdate(st)} tab=${tab} setTab=${setTab} setSheet=${setSheet} openSheet=${openSheet} profile=${profile} day=${day} pending=${pending} unread=${unread} onFeedback=${openFeedback} onAdmin=${profile.role==="admin"?()=>{setRoute("admin");setSheet(null)}:null}/><div className="content">${asPage?html`<${PageCtx.Provider} value=${true}>${sheetEl}<//>`:body}</div><${DeskRail} page=${asPage} tab=${tab} st=${st} stats=${stats} openSheet=${openSheet} setTab=${setTab} top=${demo?null:top} mid=${demo?null:mid}/></div>${asPage?null:sheetEl}${fab}${(route==="home"||route==="reveal")&&fxEl}${mindEl}${contEl}${fbOpen&&html`<${FeedbackSheet} screen=${screen} shot=${fbShot} onClose=${()=>{setFbOpen(false);setFbShot(null)}} onHelp=${()=>{setFbOpen(false);setFbShot(null);setSheet("help")}} toast=${toast}/>`}${show&&html`<${CardShowcase} faces=${show} toast=${toast} onClose=${()=>setShow(null)}/>`}<${Toast} msg=${toastMsg}/></div>`;
