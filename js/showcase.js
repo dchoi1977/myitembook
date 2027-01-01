@@ -15,7 +15,7 @@ async function renderCardBack(d){
  const glow=x.createRadialGradient(W/2,525,40,W/2,525,520);glow.addColorStop(0,st.base+"55");glow.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=glow;x.fillRect(0,0,W,H);
  x.strokeStyle="rgba(216,180,101,.55)";x.lineWidth=2;x.strokeRect(40,40,W-80,H-80);
  const FR={gold:"#C9A45A",rose:"#C9878F",star:"#7E95C9",dawn:"#E7A86B",ring:"#8C6A3A",crest:"#7A1F2B"};
- if(d.frame){x.lineWidth=8;if(d.frame==="seven"){const gr=x.createLinearGradient(40,40,W-40,H-40);["#E57373","#F0B65A","#E8D96A","#7CC08A","#6AA9D8","#8A7CD0","#C77BB8"].forEach((cl,i,a)=>gr.addColorStop(i/(a.length-1),cl));x.strokeStyle=gr}else x.strokeStyle=FR[d.frame]||"#C9A45A";x.strokeRect(40,40,W-80,H-80)}
+ if(d.frame){x.lineWidth=8;if(d.frame==="seven"){const gr=x.createLinearGradient(40,40,W-40,H-40);["#E57373","#F0B65A","#E8D96A","#7CC08A","#6AA9D8","#8A7CD0","#C77BB8"].forEach((cl,i,a)=>gr.addColorStop(i/(a.length-1),cl));x.strokeStyle=gr}else x.strokeStyle=rlFrame(x,d.frame,W,H)||FR[d.frame]||"#C9A45A";x.strokeRect(40,40,W-80,H-80)}
  x.fillStyle="#D8B465";x.font=`700 24px ${SANS}`;x.textAlign="left";x.fillText("MYITEMBOOK · "+MIB_CONFIG.cohort,90,118);
  x.textAlign="right";x.fillStyle="rgba(244,241,233,.75)";x.fillText(d.title?d.title+" "+d.name:"@"+d.name,W-90,118);
  x.textAlign="center";x.fillStyle="#FFF4D6";x.font=`700 46px ${SERIF}`;x.fillText(d.gemName||"",W/2,190);
@@ -43,7 +43,7 @@ async function renderCardBack(d){
  // badges
  const bs=(d.badges||[]).map(id=>BADGES.find(b=>b.id===id)).filter(Boolean).slice(0,6);
  if(bs.length){x.textAlign="center";const bw=64,gap=18,tot=bs.length*bw+(bs.length-1)*gap;let bx=(W-tot)/2;
-  for(const b of bs){x.beginPath();x.arc(bx+bw/2,1210,bw/2,0,Math.PI*2);x.fillStyle=GROUPS[b.g];x.fill();x.lineWidth=3;x.strokeStyle=(RARITY[b.rar]||{}).color||"#D8B465";x.stroke();
+  for(const b of bs){const rl=await rlDrawable("badge",rlBadgeSpec(b,1,0),260);if(rl){x.drawImage(rl,bx-7,1171,78,78);bx+=bw+gap;continue}x.beginPath();x.arc(bx+bw/2,1210,bw/2,0,Math.PI*2);x.fillStyle=GROUPS[b.g];x.fill();x.lineWidth=3;x.strokeStyle=(RARITY[b.rar]||{}).color||"#D8B465";x.stroke();
    const g=await svgImage(`<svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#F7F3EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph(b.glyph)}</svg>`,30,30);x.drawImage(g,bx+bw/2-16,1194,32,32);bx+=bw+gap}}
  x.textAlign="center";x.fillStyle="rgba(244,241,233,.5)";x.font=`500 20px ${SANS}`;x.fillText(`연마 ${d.stage||1}단계 · ${STAGES[d.stage||1]||""}`,W/2,H-74);
  return c;

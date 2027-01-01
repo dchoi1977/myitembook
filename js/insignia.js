@@ -127,8 +127,8 @@ function crestSVG(e){const id="cr"+(++__cid);const SY=symOf(e);let [c1,mt]=crest
  else{const pts=[...Array(16)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/8,r=i%2?36:48;return [50+Math.cos(a)*r,58+Math.sin(a)*r]});b=`<polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${c1}" stroke="${mt}" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="url(#${id}g)"/><circle cx="50" cy="58" r="25" fill="${mt}"/>${icon(TYPE_IC[e.type]||"online",37,45,26,c1,2.1)}`}
  return `<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">${D}${EMBOSS(id+"e",.24).replace('stdDeviation="1.1"','stdDeviation="1.7"')}<linearGradient id="${id}gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><g filter="url(#${id}e)">${b}</g></svg>`}
 
-function Crest({e,pub,size=64,onClick,on}){const svg=useMemo(()=>crestSVG(e),[JSON.stringify(e)]);const L=crestLabel(e,pub);const Tag=onClick?"button":"div";
- return html`<${Tag} className=${"crest"+(on?" on":"")} onClick=${onClick} title=${L.t+" · "+L.s} style=${{width:size+22}}><span className="crest-ic" style=${{width:size,height:Math.round(size*1.12)}} dangerouslySetInnerHTML=${{__html:svg}}></span><span className="crest-t">${L.t}</span><span className="crest-s">${L.s}</span><//>`}
+function Crest({e,pub,size=64,onClick,on}){const [rr,ru]=useRelief("crest",rlCrestSpec(e),size);const svg=useMemo(()=>crestSVG(e),[JSON.stringify(e)]);const L=crestLabel(e,pub);const Tag=onClick?"button":"div";
+ return html`<${Tag} className=${"crest"+(on?" on":"")} onClick=${onClick} title=${L.t+" · "+L.s} style=${{width:size+22}}>${ru?html`<span key="r" ref=${rr} className="crest-ic" style=${{width:size,height:Math.round(size*1.12)}}>${RlPic(ru)}</span>`:html`<span key="v" ref=${rr} className="crest-ic" style=${{width:size,height:Math.round(size*1.12)}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}<span className="crest-t">${L.t}</span><span className="crest-s">${L.s}</span><//>`}
 
 /* main card: motto + displayed crests */
 function CrestShelf({st,onOpen}){const shown=shownCrests(st);const line=idLine(st);const E=idOf(st);
@@ -144,7 +144,7 @@ function PublicCrests({card}){const cr=card.crests||[];if(!cr.length&&!card.mott
 async function drawCrestRow(x,crests,motto,{top=1088,pub=false}={}){const W=1080;const SANS='"Noto Sans KR","Apple SD Gothic Neo",sans-serif',SERIF='"Noto Serif KR","Apple SD Gothic Neo",serif';
  let y=top;if(motto){x.fillStyle="#465250";x.font=`500 28px ${SERIF}`;x.textAlign="center";const l=wrapLines(x,motto,W-240,1)[0]||"";x.fillText(l+(l.length<motto.length?"…":""),W/2,y+6);y+=26}
  if(!crests.length)return;const n=crests.length,slot=n>4?184:200,iw=72,ih=81;const x0=W/2-(n*slot)/2;
- for(let i=0;i<n;i++){const e=crests[i];const cx=x0+slot*i+slot/2;try{const img=await svgImage(crestSVG(e),iw,ih);x.drawImage(img,cx-iw/2,y+8)}catch(_){/* skip */}
+ for(let i=0;i<n;i++){const e=crests[i];const cx=x0+slot*i+slot/2;try{const img=await rlDrawable("crest",rlCrestSpec(e),260)||await svgImage(crestSVG(e),iw,ih);x.drawImage(img,cx-iw/2,y+8,iw,ih)}catch(_){/* skip */}
   const L=crestLabel(e,pub);x.textAlign="center";x.fillStyle="#173D3B";x.font=`700 22px ${SANS}`;let t=L.t;while(x.measureText(t).width>slot-14&&t.length>2)t=t.slice(0,-1);x.fillText(t+(t!==L.t?"…":""),cx,y+ih+34);x.fillStyle="#66706E";x.font=`500 18px ${SANS}`;let s=L.s;while(x.measureText(s).width>slot-14&&s.length>2)s=s.slice(0,-1);x.fillText(s,cx,y+ih+58)}}
 
 /* ───────── gem: roots · banners · laurel · spotlight (rendered inside gemSVG) ───────── */

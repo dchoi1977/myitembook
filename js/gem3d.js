@@ -84,7 +84,15 @@ function addGemStage(THREE,scene,gem,g,seed,cam,aspect){
  const plane=(svg,z,order,o)=>{const sc=(d-z)/d;const m=new THREE.Mesh(new THREE.PlaneGeometry(PW*sc,PH*sc),new THREE.MeshBasicMaterial({map:svgTexture(THREE,svg),transparent:true,depthWrite:false,depthTest:!(o&&o.over),toneMapped:false,opacity:(o&&o.op)||1}));m.position.set(pcx*sc,pcy+(pcy-pcy)*sc,z);m.renderOrder=order;scene.add(m);return m};
  const back=plane(L.back,-Math.max(1.4,gs.z*.9),-1);const inner=plane(L.inner,0,5,{over:true,op:.88});const front=plane(L.front,Math.min(1.1,d*.3),10,{over:true});
  return {back,inner,front,d,pcy}}
+/* 스팟 조명 — 위에서 젬으로 내려오는 은은한 빛줄기와 바닥의 빛 웅덩이. set(0~1)로 밝기를 바꾼다. 실사·예전 입체 모두에 쓴다 */
+function g3Spot(THREE,scene,y0){const add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide};const k={value:0},H=5;
+ const geo=new THREE.CylinderGeometry(.34,1.62,H,64,1,true);const beam=new THREE.Mesh(geo,new THREE.ShaderMaterial({...add,uniforms:{k},vertexShader:"varying vec3 n,v;varying float h;void main(){h=uv.y;n=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:"precision highp float;uniform float k;varying vec3 n,v;varying float h;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),2.6);float f=smoothstep(0.,.3,h)*(1.-smoothstep(.62,.9,h));gl_FragColor=vec4(vec3(1.,.93,.78),e*f*k*.20);}"}));beam.position.y=y0+H/2-.05;beam.renderOrder=3;scene.add(beam);
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.4),new THREE.ShaderMaterial({...add,uniforms:{k},vertexShader:"varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"precision highp float;uniform float k;varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(vec3(1.,.9,.7),(smoothstep(.98,.2,d)*.26)*k);}"}));pool.rotation.x=-Math.PI/2+.14;pool.position.y=y0;pool.renderOrder=-3;scene.add(pool);
+ const L=new THREE.SpotLight(0xfff0d2,0,14,.42,.75,1);L.position.set(.3,5,2.4);L.target.position.set(0,-.3,0);scene.add(L);scene.add(L.target);
+ return v=>{k.value=v;L.intensity=v*.42;if(typeof G3_SPOT!=="undefined")G3_SPOT.value=v}}
+const g3SpotPref=()=>{try{return localStorage.getItem("mib_g3spot")!=="0"}catch(e){return true}};
 function Gem3DView({g,seed,name,onClose}){useBackLayer(onClose);
+ const [spot,setSpot]=useState(g3SpotPref);const spotR=useRef(spot);spotR.current=spot;const flip=()=>{const v=!spot;setSpot(v);try{localStorage.setItem("mib_g3spot",v?"1":"0")}catch(e){}track("gem3d_spot",{on:v})};
  const host=useRef(null);const [state,setState]=useState("loading");
  useEffect(()=>{let alive=true,raf=0,ren=null,cleanup=()=>{};
   loadThree().then(async THREE=>{if(!alive||!host.current)return;const el=host.current;const W=el.clientWidth,H=el.clientHeight;
@@ -96,21 +104,22 @@ function Gem3DView({g,seed,name,onClose}){useBackLayer(onClose);
    let gem=null,stage=null,photo=null;if(typeof GP!=="undefined"&&GP.on()){const keep=scene.children.length;try{photo=await photoStage3D(THREE,scene,g,seed,cam,W/H,H*ren.getPixelRatio());gem=photo.grp}catch(e){photo=null;while(scene.children.length>keep)scene.remove(scene.children[keep])}}
    if(!alive){ren.dispose();return}
    if(!photo){gem=buildGem3D(THREE,S);scene.add(gem);stage=addGemStage(THREE,scene,gem,g,seed,cam,W/H)}
-   const rest=photo?.14:-.12,lim=photo?[-.35,.9]:[-1.1,1.1];
+   const setLight=g3Spot(THREE,scene,photo?-1.86:-1.72);let lit=0;const rest=photo?.14:-.12,lim=photo?[-.35,.9]:[-1.1,1.1];
    let rx=rest,ry=0,vx=0,vy=.006,drag=null,idle=0;
    const down=e=>{drag={x:e.clientX,y:e.clientY};idle=0;el.setPointerCapture&&el.setPointerCapture(e.pointerId)};
    const move=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};vy=dx*.008;vx=dy*.006;ry+=vy;rx=clamp(rx+vx,lim[0],lim[1])};
    const up=()=>{drag=null};el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
-   const tick=()=>{if(!drag){idle++;vy+=((idle>40?.006:0)-vy)*.04;vx*=.92;ry+=vy;rx+=(rest-rx)*.01}gem.rotation.set(rx,ry,0);const tt=performance.now()/1000;if(photo)photo.tick(tt,rx,ry);else{stage.inner.material.opacity=.62+.26*Math.max(0,Math.cos(ry))*(.92+.08*Math.sin(tt*1.6));stage.back.material.opacity=.92+.08*Math.sin(tt*.9)}ren.render(scene,cam);raf=requestAnimationFrame(tick)};tick();setState("ready");
+   const tick=()=>{if(!drag){idle++;vy+=((idle>40?.006:0)-vy)*.04;vx*=.92;ry+=vy;rx+=(rest-rx)*.01}gem.rotation.set(rx,ry,0);const tt=performance.now()/1000;lit+=((spotR.current?1:0)-lit)*.07;setLight(lit*(.95+.05*Math.sin(tt*.8)));if(photo)photo.tick(tt,rx,ry);else{stage.inner.material.opacity=.62+.26*Math.max(0,Math.cos(ry))*(.92+.08*Math.sin(tt*1.6));stage.back.material.opacity=.92+.08*Math.sin(tt*.9)}ren.render(scene,cam);raf=requestAnimationFrame(tick)};tick();setState("ready");
    cleanup=()=>{el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
   }).catch(()=>alive&&setState("fail"));
   const k=e=>{if(e.key==="Escape")onClose()};window.addEventListener("keydown",k);
   return()=>{alive=false;cancelAnimationFrame(raf);cleanup();window.removeEventListener("keydown",k);if(ren){ren.dispose();ren.domElement.remove()}}},[]);
  const I=gemIdentity(g,seed);
- return html`<div className="g3" role="dialog" aria-modal="true" aria-label=${(name||"")+" 젬 3D로 보기"}>
+ return html`<div className=${"g3"+(spot?" lit":"")} role="dialog" aria-modal="true" aria-label=${(name||"")+" 젬 3D로 보기"}>
   <button className="g3-x" onClick=${onClose} aria-label="닫기">✕</button>
   <div className="g3-eyebrow">YOUR GEM · 3D</div>
   <div className="g3-stage"><div className="g3-glow" style=${{background:`radial-gradient(circle, ${hueShift((STONES[g.stone]||STONES["오팔"]).light,0,.1)}55, transparent 62%)`}}></div><div ref=${host} className="g3-canvas"></div>${state==="loading"&&html`<div className="g3-wait">젬을 빚는 중…</div>`}${state==="fail"&&html`<div className="g3-wait">3D를 불러오지 못했어요. 네트워크를 확인해 주세요.</div>`}<div className="g3-floor"></div></div>
   <div className="g3-name serif">${gemName(g)}</div><div className="g3-sub">${I.variant} · ${I.cut}${I.pattern?" · "+I.pattern:""}</div>
+  <button type="button" className="g3-spot" role="switch" aria-checked=${spot} onClick=${flip}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1.500 6h-9z"/><path d="M8 12.500L5 21M16 12.500L19 21M12 12.500V19"/></svg>스팟 조명<i>${spot?"ON":"OFF"}</i></button>
   <div className="g3-hint">끌어서 돌려 보세요 · 손을 떼면 천천히 돌아요</div>
  </div>`}

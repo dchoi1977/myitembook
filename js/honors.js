@@ -78,8 +78,9 @@ function awardSVG(a,id){const k=a.kind||"trophy";const mk=k==="medal"?AW_TIERMET
   ${yr?`<text x="40" y="79.4" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="7.6" fill="${dp}" letter-spacing=".6">${yr}</text>`:`<rect x="29" y="75" width="22" height="1.4" rx=".7" fill="${dp}" opacity=".5"/><rect x="32" y="78" width="16" height="1.4" rx=".7" fill="${dp}" opacity=".35"/>`}
   ${spark(60,5.5,4.6)}${spark(22,3.5,2.6)}`}
  return `<svg viewBox="0 0 80 96" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${body}</svg>`}
-function Award({a,size=72,lit=true}){const id=useMemo(()=>"aw"+(++AW_N),[]);const svg=useMemo(()=>awardSVG(a,id),[a.kind,a.tier,a.year,id]);const KN={trophy:"트로피",medal:"메달",plaque:"기념패"};
- return html`<span className="award" role="img" aria-label=${`${KN[a.kind]||"트로피"} · ${a.title||""}`} style=${{width:size,height:size*1.2,display:"inline-block",lineHeight:0,flex:"none",opacity:lit?1:.35,filter:size>=40?"drop-shadow(0 3px 5px rgba(0,0,0,.28))":"none"}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
+function Award({a,size=72,lit=true}){const [rr,ru]=useRelief("award",rlAwardSpec(a),size);const id=useMemo(()=>"aw"+(++AW_N),[]);const svg=useMemo(()=>awardSVG(a,id),[a.kind,a.tier,a.year,id]);const KN={trophy:"트로피",medal:"메달",plaque:"기념패"};
+ if(ru)return html`<span ref=${rr} className="award" role="img" aria-label=${`${KN[a.kind]||"트로피"} · ${a.title||""}`} style=${{width:size,height:size*1.2,display:"inline-block",lineHeight:0,flex:"none",opacity:lit?1:.35,filter:size>=40?"drop-shadow(0 4px 6px rgba(0,0,0,.4))":"none"}}>${RlPic(ru)}</span>`;
+ return html`<span ref=${rr} className="award" role="img" aria-label=${`${KN[a.kind]||"트로피"} · ${a.title||""}`} style=${{width:size,height:size*1.2,display:"inline-block",lineHeight:0,flex:"none",opacity:lit?1:.35,filter:size>=40?"drop-shadow(0 3px 5px rgba(0,0,0,.28))":"none"}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
 
 /* 진열장 — 선반 위 여섯 칸 */
 function HonorCase({list,onPick,empty,compact}){const slots=Array.from({length:HONOR_SHOW},(_,i)=>list[i]||null);

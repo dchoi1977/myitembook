@@ -33,7 +33,9 @@ function g3Body(THREE,A,c,seed){const w=c.width,h=c.height,D=c.getContext("2d").
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return {geo:g,T,W,H}}
 
 const G3P_VS=`varying vec3 vL;varying vec3 vN;varying vec3 vWN;varying vec3 vV;void main(){vL=position;vN=normal;vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const G3P_FS=`precision highp float;uniform sampler2D map;uniform vec2 sz;uniform float gloss,clear,dim;uniform vec3 rim,deep;varying vec3 vL;varying vec3 vN;varying vec3 vWN;varying vec3 vV;
+/* 스팟 조명 세기(0~1) — 돌·금속 셰이더가 함께 본다 */
+const G3_SPOT={value:0};
+const G3P_FS=`precision highp float;uniform float spot;uniform sampler2D map;uniform vec2 sz;uniform float gloss,clear,dim;uniform vec3 rim,deep;varying vec3 vL;varying vec3 vN;varying vec3 vWN;varying vec3 vV;
 vec3 T(vec2 p){return texture2D(map,clamp(p/sz+.5,.02,.98)).rgb;}
 vec3 tri(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(3.));w/=w.x+w.y+w.z;return T(p.xy)*w.z+T(vec2(p.z*.9+p.x*.25,p.y))*w.x+T(vec2(p.x,p.z*.9+p.y*.25))*w.y;}
 void main(){vec3 n=normalize(vN),N=normalize(vWN),V=normalize(vV);vec3 c=tri(vL,n);
@@ -43,8 +45,8 @@ void main(){vec3 n=normalize(vN),N=normalize(vWN),V=normalize(vV);vec3 c=tri(vL,
  c*=.66+.42*d+.14*b;float f=pow(1.-max(0.,dot(N,V)),3.);
  c=mix(c,c*c*1.15+deep*.10,.35*(1.-d)*(1.-clear));c+=rim*f*(.22+.30*clear);
  vec3 r=reflect(-V,g);float box=smoothstep(.80,.97,dot(r,normalize(vec3(-.55,.62,.56))));float win=smoothstep(.93,.99,dot(r,normalize(vec3(.72,.38,.58))));float sky=smoothstep(.2,1.,r.y)*.10;
- c+=vec3(1.,.985,.95)*gloss*(box*.21+win*.22+sky*.8);gl_FragColor=vec4(c*dim,1.);}`;
-const G3P_MF=`precision highp float;uniform vec3 a,b,c,e;varying vec3 vL;varying vec3 vN;varying vec3 vWN;varying vec3 vV;void main(){vec3 N=normalize(vWN),V=normalize(vV);if(dot(N,V)<0.)N=-N;vec3 r=reflect(-V,N);float s=.5+.5*sin(r.x*5.2+r.y*2.2+1.1);float h=smoothstep(-.9,.9,r.y);float t=s*.55+h*.55;vec3 m=t<.35?mix(e,c,t/.35):t<.7?mix(c,b,(t-.35)/.35):mix(b,a,min(1.,(t-.7)/.35));m+=a*pow(max(0.,dot(r,normalize(vec3(-.5,.65,.55)))),24.)*.6;float in_=smoothstep(.15,.9,vN.y*-sign(dot(normalize(vWN),V)))*.0+(N.y>.25?smoothstep(58.,16.,length(vL.xz))*.62:0.);m*=1.-in_;gl_FragColor=vec4(m,1.);}`;
+ c+=vec3(1.,.985,.95)*gloss*(box*.21+win*.22+sky*.8);float top=max(0.,dot(N,normalize(vec3(.08,.86,.5))));c*=1.+spot*(-.20+.58*top);float mx=max(c.r,max(c.g,c.b));if(mx>.72)c*=(.72+.24*(1.-exp(-(mx-.72)*2.2)))/mx;c+=vec3(1.,.95,.84)*spot*gloss*smoothstep(.86,.985,dot(r,normalize(vec3(.06,.9,.43))))*.5;c+=rim*spot*clear*pow(top,2.)*.10;gl_FragColor=vec4(c*dim,1.);}`;
+const G3P_MF=`precision highp float;uniform float spot;uniform vec3 a,b,c,e;varying vec3 vL;varying vec3 vN;varying vec3 vWN;varying vec3 vV;void main(){vec3 N=normalize(vWN),V=normalize(vV);if(dot(N,V)<0.)N=-N;vec3 r=reflect(-V,N);float s=.5+.5*sin(r.x*5.2+r.y*2.2+1.1);float h=smoothstep(-.9,.9,r.y);float t=s*.55+h*.55;vec3 m=t<.35?mix(e,c,t/.35):t<.7?mix(c,b,(t-.35)/.35):mix(b,a,min(1.,(t-.7)/.35));m+=a*pow(max(0.,dot(r,normalize(vec3(-.5,.65,.55)))),24.)*.6;float in_=smoothstep(.15,.9,vN.y*-sign(dot(normalize(vWN),V)))*.0+(N.y>.25?smoothstep(58.,16.,length(vL.xz))*.62:0.);m*=1.-in_;m*=1.+spot*(-.12+.42*max(0.,N.y)+.2*max(0.,r.y));gl_FragColor=vec4(m,1.);}`;
 
 async function buildPhotoGem3D(THREE,g,seed){const P=gfxPlan(g,seed),s=P.s,A=s.A,lay=gpLayout(s),W=A.w,H=W*A.ar;
  const [stone0,gold,...sat]=await Promise.all([gpAsset(A.f),s.grain?gpAsset("gold"):"",...s.sats.map(a=>gpAsset(a.f+"-s"))]);
@@ -55,7 +57,7 @@ async function buildPhotoGem3D(THREE,g,seed){const P=gfxPlan(g,seed),s=P.s,A=s.A
  const V3=THREE.Vector3,grp=new THREE.Group(),K=1.24/50;/* 그림 안 좌표 → 무대 단위 */
  const inner=new THREE.Group();inner.scale.setScalar(K);inner.position.set(0,(107.5-201)/50+187*K,0);grp.add(inner);/* inner: x-100, -y */
  const R=rng("g3pos|"+s.seed),n=lay.stones.length;
- const met0=s.setting>0;lay.stones.forEach((q,i)=>{const mat=new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_FS,uniforms:{map:{value:q.main?tMain:q.up?tUp:tAt},sz:{value:new THREE.Vector2(W,H)},gloss:{value:[0,.04,.3,.7,.9,1,1.08,1.15][s.stage]},clear:{value:(G3P_CLEAR[A.f]||0)*(s.stage<2?.2:s.tex==="유백"?.5:1)},dim:{value:1-q.dim*.6},rim:{value:col(s.c.light)},deep:{value:col(s.c.deep)}}});
+ const met0=s.setting>0;lay.stones.forEach((q,i)=>{const mat=new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_FS,uniforms:{spot:G3_SPOT,map:{value:q.main?tMain:q.up?tUp:tAt},sz:{value:new THREE.Vector2(W,H)},gloss:{value:[0,.04,.3,.7,.9,1,1.08,1.15][s.stage]},clear:{value:(G3P_CLEAR[A.f]||0)*(s.stage<2?.2:s.tex==="유백"?.5:1)},dim:{value:1-q.dim*.6},rim:{value:col(s.c.light)},deep:{value:col(s.c.deep)}}});
   const m=new THREE.Mesh(body.geo,mat);const M=new THREE.Matrix4(),mk=f=>{const t=new THREE.Matrix4();f(t);M.multiply(t)};
   /* 뒤집힌 돌은 거울상 대신 반 바퀴 돌려 놓는다 — 군집의 돌마다 다른 면이 보인다 */
   const twist=q.main?0:(R()-.5)*.9,zo=q.main?(n>1?13:0):[-12,-9,-20,4][i%4];
@@ -65,7 +67,7 @@ async function buildPhotoGem3D(THREE,g,seed){const P=gfxPlan(g,seed),s=P.s,A=s.A
   m.matrixAutoUpdate=false;m.matrix.copy(M);inner.add(m);if(q.main)grp.userData.front=zo+body.T*q.z*(q.up?lay.sc:1)});
  const met=[null,["#f4f6f8","#b9c0c8","#7c858f","#4f575f"],["#fdeebb","#d9ae4f","#9a6f20","#5f4210"],["#fbfcfc","#cfd8dc","#92a1a9","#5b6970"],["#fdeebb","#d9ae4f","#9a6f20","#5f4210"],["#fff3c4","#e0b548","#a37420","#5f4210"]][s.setting];
  if(met){const pts=[[0,-186],[30,-186],[40,-184.5],[49,-179],[55,-171],[58,-163],[57.6,-162.2],[56.4,-162.6],[53.5,-166],[47,-169.5],[34,-171.4],[0,-172]].map(([x,y])=>new THREE.Vector2(x,y));
-  const mm=new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(60),96),new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_MF,side:THREE.DoubleSide,uniforms:{a:{value:col(met[0])},b:{value:col(met[1])},c:{value:col(met[2])},e:{value:col(met[3])}}}));inner.add(mm);
+  const mm=new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(60),96),new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_MF,side:THREE.DoubleSide,uniforms:{spot:G3_SPOT,a:{value:col(met[0])},b:{value:col(met[1])},c:{value:col(met[2])},e:{value:col(met[3])}}}));inner.add(mm);
   if(s.setting>=4)for(let i=0;i<14;i++){const a=i/14*Math.PI*2,b=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),new THREE.MeshPhysicalMaterial({color:Object.values(STONES)[(i*2+1)%9].base,roughness:.08,clearcoat:1}));b.position.set(Math.cos(a)*54.4,-173,Math.sin(a)*54.4);inner.add(b)}}
  /* 바닥 그늘 */
  const sh=document.createElement("canvas");sh.width=sh.height=128;{const x=sh.getContext("2d"),gr=x.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,128,128)}
@@ -76,7 +78,7 @@ async function buildPhotoGem3D(THREE,g,seed){const P=gfxPlan(g,seed),s=P.s,A=s.A
  /* 인연석: 작은 실물 돌이 둘레를 돈다 */
  const orbit=new THREE.Group();await Promise.all(s.sats.map(async(a,i)=>{const c=await g3Canvas(sat[i],160,Math.round(160*a.ar)).catch(()=>null);if(!c)return;const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));const w=a.ar>1?.2:.3;sp.scale.set(w,w*a.ar,1);const an=i/s.sats.length*Math.PI*2;sp.position.set(Math.cos(an)*1.78,.12+Math.sin(i*2.1)*.22,Math.sin(an)*1.78);orbit.add(sp)}));
  /* 발현 가운데 물건으로 설 수 있는 것은 진짜 입체로: 은고리·쌍둥이 달·왕관 */
- const metal=m=>new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_MF,side:THREE.DoubleSide,uniforms:{a:{value:col(m[0])},b:{value:col(m[1])},c:{value:col(m[2])},e:{value:col(m[3])}}});
+ const metal=m=>new THREE.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_MF,side:THREE.DoubleSide,uniforms:{spot:G3_SPOT,a:{value:col(m[0])},b:{value:col(m[1])},c:{value:col(m[2])},e:{value:col(m[3])}}});
  if(P.aw.has("silver")){const r=new THREE.Group();[[74,1.7],[70.4,.7],[78,.6]].forEach(([q,w])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(q,w,14,140),metal(GFX_SILVER));m.scale.z=.45;r.add(m)});r.rotation.x=Math.PI/2-.16;r.rotation.y=.14;r.position.y=-lay.floor+30;inner.add(r)}
  if(P.aw.has("moons"))for(let i=0;i<2;i++){const c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").scale(128/40,128/40);gfxMoon(c.getContext("2d"),20,20,7.4,i,s.seed+i);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.setScalar(.62+i*.16);const a=.6+i*Math.PI;sp.position.set(Math.cos(a)*1.66,.35-i*.3,Math.sin(a)*1.66);orbit.add(sp)}
  if(P.aw.has("crown")){const k=new THREE.Group(),gm=metal(GFX_GOLD),N=5,pos=[],idx=[],SEG=100;for(let i=0;i<=SEG;i++){const a=i/SEG*Math.PI*2,t=Math.pow(Math.abs(Math.cos(a*N/2)),1.8),h=6+t*10,o=1+t*.16;pos.push(Math.cos(a)*13,0,Math.sin(a)*13,Math.cos(a)*13*o,h,Math.sin(a)*13*o);if(i<SEG){const q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2)}}const ge=new THREE.BufferGeometry();ge.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));ge.setIndex(idx);ge.computeVertexNormals();k.add(new THREE.Mesh(ge,gm));[0,2.6].forEach((y,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(13.2,i?.6:1.2,12,80),gm);m.rotation.x=Math.PI/2;m.position.y=y;k.add(m)});

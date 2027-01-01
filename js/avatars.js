@@ -69,6 +69,9 @@ function avatarCharSVG(id){
  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="avc${a.id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#avc${a.id})"><rect width="100" height="100" fill="${a.bg}"/>${back}${body}${front}${head}${face}${gem}</g></svg>`;
 }
 /* default for people who chose nothing: an uncut stone — "누구나 원석으로 태어난다" */
+/* 실사: 아직 깎지 않은 원석 */
+function AvatarRaw({seed}){const [u,setU]=useState(null);const on=typeof GP!=="undefined"&&GP.on();const st=STONE_NAMES[hashStr("av"+(seed||""))%STONE_NAMES.length];useEffect(()=>{if(!on)return;let ok=true;gemPhoto({stone:st,form:"덩이",polish:2,fp:{hs:1,ws:1,hue:0,sat:0,side:2,tilt:0,mod:[.5]},marks:{}},"raw",200,1).then(v=>ok&&setU(v)).catch(()=>{});return()=>{ok=false}},[on,st]);
+ return u?html`<span className="av-raw"><img src=${u} alt=""/></span>`:html`<span style=${{display:"block",width:"100%",height:"100%"}} dangerouslySetInnerHTML=${{__html:avatarDefaultSVG(seed)}}></span>`}
 function avatarDefaultSVG(seed){
  const R=rng("av|"+(seed||""));const P=[];const n=7;for(let i=0;i<n;i++){const ang=-Math.PI/2+i*2*Math.PI/n+(R()-.5)*.5;const r=19+R()*6;P.push([50+Math.cos(ang)*r,56+Math.sin(ang)*r*.9])}
  const pts=P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
@@ -80,7 +83,7 @@ function Avatar({p,url,size=40,ring}){
  if(av==="photo"&&url)inner=html`<img src=${url} alt="" style=${{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>`;
  else if(av&&/^char:p\d{2}$/.test(av))inner=html`<img src=${"img/avatars/"+av.slice(5)+".svg"} alt="" style=${{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>`;
  else if(av&&av.startsWith("char:"))inner=html`<span style=${{display:"block",width:"100%",height:"100%"}} dangerouslySetInnerHTML=${{__html:avatarCharSVG(av.slice(5))}}></span>`;
- else inner=html`<span style=${{display:"block",width:"100%",height:"100%"}} dangerouslySetInnerHTML=${{__html:avatarDefaultSVG(p&&p.id)}}></span>`;
+ else inner=html`<${AvatarRaw} seed=${p&&p.id}/>`;
  const can=!!(p&&p.id&&typeof window!=="undefined"&&window.__openUser&&p.id!==window.__uid&&/^[0-9a-f-]{36}$/.test(String(p.id)));const go=e=>{if(!can||e.currentTarget.closest("button,label,a"))return;e.stopPropagation();window.__openUser(p.id)};
  return html`<span className=${"avatar"+(can?" av-link":"")} role=${can?"link":"img"} tabIndex=${can?0:undefined} onClick=${go} onKeyDown=${e=>{if(e.key==="Enter")go(e)}} aria-label=${((p&&p.nickname)||"참여자")+(can?"의 아틀리에로":" 프로필")} style=${{width:size,height:size,boxShadow:ring?"0 0 0 2px var(--paper),0 0 0 3.5px var(--gold)":undefined}}>${inner}</span>`;
 }

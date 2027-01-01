@@ -79,6 +79,8 @@ const FAQ=[
  ["화면이 이상하거나 멈췄어요","먼저 새로고침해 주세요. 그래도 같으면 '의견 보내기 → 오류'로 알려 주세요. 화면 캡처가 함께 가서 바로 확인할 수 있어요. 앱 오류는 자동으로도 운영자에게 전달됩니다."],
  ["그만두거나 내 데이터를 지우려면?","오른쪽 위 데이터 아이콘 → '계정과 기록 모두 지우기'로 언제든 바로 지울 수 있어요. 연장 운영에 동의하지 않았다면 CBT 종료 후 30일 안에, 동의했다면 운영을 마칠 때 미리 알린 뒤 30일 안에 지웁니다."]
 ];
+/* 제작사 정보 — 로그인 화면·설정·도움말 아래에 같은 내용으로 보인다 */
+const Credit=()=>html`<footer className="credit" aria-label="제작사 정보"><span className="eyebrow">CREDIT</span><span>제작/공급: <b>NEXUS Creative Labs</b></span><span>기획/개발: <b>최영태</b></span><small>Copyright 2027. NEXUS INC. All rights reserved.</small></footer>`;
 function HelpSheet({onClose,onFeedback,supportUrl}){
  const [open,setOpen]=useState(null);
  useEffect(()=>{track("open_help")},[]);
@@ -88,6 +90,7 @@ function HelpSheet({onClose,onFeedback,supportUrl}){
   <details className="panel gloss"><summary><b>용어 한눈에</b><span className="small muted"> · 젬, 발현, 표식, 휘장…</span></summary><dl>${GLOSSARY.map(([t,d])=>html`<div key=${t}><dt>${t}</dt><dd>${d}</dd></div>`)}</dl></details>
   <div className="faq">${FAQ.map(([q,a],i)=>html`<div key=${i} className="faq-item"><button className="faq-q" aria-expanded=${open===i} onClick=${()=>setOpen(open===i?null:i)}><span>${q}</span><span className="chev">${open===i?"−":"+"}</span></button>${open===i&&html`<p className="faq-a">${a}</p>`}</div>`)}</div>
   <p className="small faint center">버전 ${APP_VER} · ${MIB_CONFIG.cohort}</p>
+  <${Credit}/>
  <//>`;
 }
 

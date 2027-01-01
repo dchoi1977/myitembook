@@ -35,17 +35,17 @@ function constellationSVG(z,w,h,uid){const p=zFit(z,w,h,Math.min(w,h)*.08);const
 
 /* sits behind the gem; label rides on top of the sky */
 function ZodiacSky({z,size=210}){
- const uid=useMemo(()=>rid(),[]);if(!z)return null;
+ const uid=useMemo(()=>rid(),[]);const [rr,ru]=useRelief("sky",z?{z:z.k,w:Math.round(size*1.75),h:Math.round(size*.9)}:null,size*1.75);if(!z)return null;
  const w=Math.round(size*1.75),h=Math.round(size*.9);
- return html`<div className="zsky" style=${{width:w,height:h,marginBottom:-Math.round(h*.86)}}><span className="zsky-label">✦ ${z.ko} ✦</span><div className="zsky-fig" dangerouslySetInnerHTML=${{__html:constellationSVG(z,w,h,uid)}}></div></div>`;
+ return html`<div className="zsky" style=${{width:w,height:h,marginBottom:-Math.round(h*.86)}}><span className="zsky-label">✦ ${z.ko} ✦</span>${ru?html`<div key="r" ref=${rr} className="zsky-fig">${RlPic(ru)}</div>`:html`<div key="v" ref=${rr} className="zsky-fig" dangerouslySetInnerHTML=${{__html:constellationSVG(z,w,h,uid)}}></div>`}</div>`;
 }
 
 /* canvas: the card image (1080 wide). Draw before the gem so the gem stands in front of the sky. */
 function drawConstellation(x,z,{left=110,top=185,w=860,h=330,label=true}={}){
  if(!z)return;const p=zFit(z,w,h,22).map(([a,b,m])=>[left+a,top+b,m]);const GOLD="#B08A3E";
- x.save();x.strokeStyle=GOLD;x.globalAlpha=.42;x.lineWidth=2;x.setLineDash([2,9]);x.lineCap="round";
+ x.save();const real=typeof GP!=="undefined"&&GP.on();if(real)rlDrawSky(x,z,p,2.4);x.strokeStyle=GOLD;x.globalAlpha=real?0:.42;x.lineWidth=2;x.setLineDash([2,9]);x.lineCap="round";
  z.lines.forEach(([a,b])=>{x.beginPath();x.moveTo(p[a][0],p[a][1]);x.lineTo(p[b][0],p[b][1]);x.stroke()});x.setLineDash([]);
- p.forEach(([sx,sy,m])=>{const r=m===1?26:17;const g=x.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,"rgba(201,164,90,.55)");g.addColorStop(1,"rgba(201,164,90,0)");x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.arc(sx,sy,r,0,Math.PI*2);x.fill();x.fillStyle=GOLD;x.beginPath();x.arc(sx,sy,m===1?5.5:3.8,0,Math.PI*2);x.fill()});
+ if(!real)p.forEach(([sx,sy,m])=>{const r=m===1?26:17;const g=x.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,"rgba(201,164,90,.55)");g.addColorStop(1,"rgba(201,164,90,0)");x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.arc(sx,sy,r,0,Math.PI*2);x.fill();x.fillStyle=GOLD;x.beginPath();x.arc(sx,sy,m===1?5.5:3.8,0,Math.PI*2);x.fill()});
  if(label){x.globalAlpha=.9;x.fillStyle=GOLD;x.font='700 24px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';x.textAlign="center";const t=`✦  ${z.ko} · ${z.en}  ✦`;x.fillText(t.split("").join(String.fromCharCode(8202)),540,top-8)}
  x.restore();
 }

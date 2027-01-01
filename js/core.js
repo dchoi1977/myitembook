@@ -354,11 +354,12 @@ function Hexagon({axes,prev,size=280}){
  let prevShape=null;
  if(prev&&prev.length){const map={};prev.forEach(p=>map[p.name]=p.level);const vals=ax.map(a=>map[a.name]);if(vals.some(v=>v!=null))prevShape=polyStr(ax.map((a,i)=>pt(i,vals[i]==null?.14:clamp(vals[i],.14,1))))}
  return html`<svg className="hex" viewBox="-14 0 328 280" style=${{width:size,height:size*280/328,overflow:"visible"}} role="img" aria-label=${"나만의 육각형: "+ax.map(a=>a.name+(a.level==null?"(발견 중)":"")).join(", ")}>
-  ${rings.map((p,i)=>html`<polygon key=${i} points=${p} style=${{fill:"none",stroke:"var(--line)",strokeWidth:1}}/>`)}
+  ${rings.map((p,i)=>html`<polygon className=${i===2?"hex-rim":""} key=${i} points=${p} style=${{fill:"none",stroke:"var(--line)",strokeWidth:1}}/>`)}
   ${ax.map((_,i)=>{const [x,y]=pt(i,1);return html`<line key=${"l"+i} x1=${cx} y1=${cy} x2=${x} y2=${y} style=${{stroke:"var(--line)",strokeWidth:1}}/>`})}
   ${prevShape&&html`<polygon points=${prevShape} style=${{fill:"none",stroke:"var(--ink-3)",strokeWidth:1.5,strokeDasharray:"4 4"}}/>`}
-  <polygon points=${shape} style=${{fill:"var(--sage)",fillOpacity:.5,stroke:"var(--accent)",strokeWidth:2,strokeLinejoin:"round"}}/>
-  ${ax.map((a,i)=>{const [x,y]=pt(i,a.level==null?.14:clamp(a.level,.14,1));return html`<circle key=${"c"+i} cx=${x} cy=${y} r="3.5" style=${{fill:a.level==null?"var(--paper)":"var(--accent)",stroke:"var(--accent)",strokeWidth:1.5}}/>`})}
+  <defs><linearGradient id="hexgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A14"/><stop offset=".25" stop-color="#F0CB6C"/><stop offset=".45" stop-color="#FFF6D2"/><stop offset=".65" stop-color="#C08A2C"/><stop offset=".85" stop-color="#F0CB6C"/><stop offset="1" stop-color="#7A4E12"/></linearGradient><radialGradient id="hexbead" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".45" stop-color="#EBC262"/><stop offset="1" stop-color="#7A4E12"/></radialGradient></defs>
+  <polygon className="hex-shape" points=${shape} style=${{fill:"var(--sage)",fillOpacity:.5,stroke:"var(--accent)",strokeWidth:2,strokeLinejoin:"round"}}/>
+  ${ax.map((a,i)=>{const [x,y]=pt(i,a.level==null?.14:clamp(a.level,.14,1));return html`<circle className=${a.level==null?"":"hex-bead"} key=${"c"+i} cx=${x} cy=${y} r="3.5" style=${{fill:a.level==null?"var(--paper)":"var(--accent)",stroke:"var(--accent)",strokeWidth:1.5}}/>`})}
   ${ax.map((a,i)=>{const [x,y]=pt(i,1.22);const side=Math.abs(x-cx)>=8;const anchor=side?(x>cx?"start":"end"):"middle";
    // side labels have ~60px before the edge: long names break at a space (or in half) onto two lines
    const nm=String(a.name||"");let lines=[nm];if(side&&nm.replace(/\s/g,"").length>4){const sp=nm.indexOf(" ");lines=sp>0?[nm.slice(0,sp),nm.slice(sp+1)]:[nm.slice(0,Math.ceil(nm.length/2)),nm.slice(Math.ceil(nm.length/2))]}
@@ -483,8 +484,9 @@ function medalSVG(b,earned,frame,id){const c=GROUPS[b.g]||"#465250";const M=MEDA
  <g transform="translate(17,17) scale(.866)" fill="none" stroke="#FFFBF0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${glyph(b.glyph)}</g>
  <path d="M11.5 26.500a19 19 0 0 1 37 0c-9-6.5-28-6.5-37 0z" fill="url(#${id}gl)" clip-path="url(#${id}cp)"/>
  <path d="M12.8 22a18.6 18.6 0 0 1 9.4-9.6" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><circle cx="44.5" cy="43" r="1" fill="#FFFFFF" opacity=".35"/>${pips}${gems}</svg>`}
-function Medal({b,earned,frame=0,size=60}){const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
- return html`<span className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
+function Medal({b,earned,frame=0,size=60}){const [rr,ru]=useRelief("badge",rlBadgeSpec(b,earned,frame),size);const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
+ if(ru)return html`<span ref=${rr} className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}}>${RlPic(ru)}</span>`;
+ return html`<span ref=${rr} className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
 
 
 /* ───────── example persona (clearly marked) ───────── */
