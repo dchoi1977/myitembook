@@ -35,9 +35,9 @@ function constellationSVG(z,w,h,uid){const p=zFit(z,w,h,Math.min(w,h)*.08);const
 
 /* sits behind the gem; label rides on top of the sky */
 function ZodiacSky({z,size=210}){
- const uid=useMemo(()=>rid(),[]);const [rr,ru]=useRelief("sky",z?{z:z.k,w:Math.round(size*1.75),h:Math.round(size*.9)}:null,size*1.75);if(!z)return null;
+ const uid=useMemo(()=>rid(),[]);const [rr,ru,rw]=useRelief("sky",z?{z:z.k,w:Math.round(size*1.75),h:Math.round(size*.9)}:null,size*1.75);if(!z)return null;
  const w=Math.round(size*1.75),h=Math.round(size*.9);
- return html`<div className="zsky" style=${{width:w,height:h,marginBottom:-Math.round(h*.86)}}><span className="zsky-label">✦ ${z.ko} ✦</span>${ru?html`<div key="r" ref=${rr} className="zsky-fig">${RlPic(ru)}</div>`:html`<div key="v" ref=${rr} className="zsky-fig" dangerouslySetInnerHTML=${{__html:constellationSVG(z,w,h,uid)}}></div>`}</div>`;
+ return html`<div className="zsky" style=${{width:w,height:h,marginBottom:-Math.round(h*.86)}}><span className="zsky-label">✦ ${z.ko} ✦</span>${ru?html`<div key="r" ref=${rr} className="zsky-fig">${RlPic(ru)}</div>`:html`<div key="v" ref=${rr} className=${"zsky-fig"+(rw?" rl-wait":"")} dangerouslySetInnerHTML=${{__html:constellationSVG(z,w,h,uid)}}></div>`}</div>`;
 }
 
 /* canvas: the card image (1080 wide). Draw before the gem so the gem stands in front of the sky. */

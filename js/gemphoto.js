@@ -14,9 +14,9 @@ const GP_STONES={
  "자수정":{f:"amethyst",ar:.568,w:160,rot:0,ax:.5,ay:.97,tint:.2,fire:.5,solo:1},
  "마노":{f:"agate",ar:.47,w:158,rot:101,ax:.97,ay:.55,tint:.1,fire:.25},
  "흑요석":{f:"obsidian",ar:.604,w:150,rot:106,ax:.95,ay:.62,tint:.12,fire:.3}};
-const GP={mode:"off",role:"",on(){return this.mode==="all"||(this.mode==="admin"&&this.role==="admin")}};
-try{if(localStorage.getItem("mib_gemphoto")==="1"){GP.mode="all"}}catch(e){}
-function gpSet(mode,role){const was=GP.on();GP.mode=["all","admin"].includes(mode)?mode:"off";GP.role=role||"";try{localStorage.setItem("mib_gemphoto",GP.on()?"1":"0")}catch(e){}if(GP.on()!==was)window.dispatchEvent(new Event("mib:gemstyle"))}
+const GP={known:false,mode:"off",role:"",on(){return this.mode==="all"||(this.mode==="admin"&&this.role==="admin")}};
+try{const v=localStorage.getItem("mib_gemphoto");GP.known=v!=null;if(v==="1")GP.mode="all"}catch(e){}
+function gpSet(mode,role){const was=GP.on(),knew=GP.known;GP.known=true;GP.mode=["all","admin"].includes(mode)?mode:"off";GP.role=role||"";try{localStorage.setItem("mib_gemphoto",GP.on()?"1":"0")}catch(e){}if(GP.on()!==was||!knew)window.dispatchEvent(new Event("mib:gemstyle"))}
 
 const gpData=new Map();
 function gpAsset(n){if(!gpData.has(n))gpData.set(n,fetch("img/gems/"+n+".webp?v="+GP_VER).then(r=>{if(!r.ok)throw new Error("gem_asset");return r.blob()}).then(b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})).catch(e=>{gpData.delete(n);throw e}));return gpData.get(n)}
@@ -98,7 +98,9 @@ async function gpBake(g,seed,px,flat){const P=gfxPlan(g,seed);const s=P.s,suf=px
   // some browsers paint embedded pictures only from the second draw on: check that the stone is really there
   for(let i=0;i<5;i++){x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(x.getImageData(Math.round(w*.5),Math.round(h*.6),1,1).data[3]>200){if(flat){if(P.aw.has("crown"))P.peak=gfxPeak(cv);x.globalCompositeOperation="destination-over";x.drawImage(gfxCanvas(P,"ring",w),0,0);x.drawImage(gfxCanvas(P,"halo",w),0,0);x.globalCompositeOperation="source-over";x.drawImage(gfxCanvas(P,"front",w),0,0)}return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("gem_blob")),"image/webp",.92))}await new Promise(r=>setTimeout(r,120))}
   throw new Error("gem_blank")}finally{URL.revokeObjectURL(url)}}
-async function gpStore(k,blob){try{const c=await caches.open("mib-gems");const u="https://gem.local/"+encodeURIComponent(k).slice(0,1800);if(blob){await c.put(u,new Response(blob));const ks=await c.keys();if(ks.length>90)await Promise.all(ks.slice(0,ks.length-70).map(r=>c.delete(r)))}else{const r=await c.match(u);return r?await r.blob():null}}catch(e){return null}}
+/* 보관 주소는 짧은 해시로 — 긴 열쇠를 자르면 서로 다른 그림이 같은 자리에 놓일 수 있다 */
+const gpUrl=k=>"https://gem.local/"+hashStr(k).toString(36)+"-"+hashStr(k.length+"|"+[...k].reverse().join("")).toString(36);
+async function gpStore(k,blob){try{const c=await caches.open("mib-gems");const u=gpUrl(k);if(blob){await c.put(u,new Response(blob));const ks=await c.keys();if(ks.length>150)await Promise.all(ks.slice(0,ks.length-120).map(r=>c.delete(r)))}else{const r=await c.match(u);return r?await r.blob():null}}catch(e){return null}}
 function gemPhoto(g,seed,px,flat){const k=gpKey(g,seed,px)+(flat?"|f":"");if(gpDone.has(k))return Promise.resolve(gpDone.get(k));if(gpWait.has(k))return gpWait.get(k);
  const p=(async()=>{let b=await gpStore(k);if(!b){const job=gpChain.then(()=>gpBake(g,seed,px,flat));gpChain=job.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,16)));b=await job;gpStore(k,b)}const u=URL.createObjectURL(b);gpDone.set(k,u);return u})().finally(()=>gpWait.delete(k));gpWait.set(k,p);return p}
 

@@ -79,6 +79,17 @@ const FAQ=[
  ["화면이 이상하거나 멈췄어요","먼저 새로고침해 주세요. 그래도 같으면 '의견 보내기 → 오류'로 알려 주세요. 화면 캡처가 함께 가서 바로 확인할 수 있어요. 앱 오류는 자동으로도 운영자에게 전달됩니다."],
  ["그만두거나 내 데이터를 지우려면?","오른쪽 위 데이터 아이콘 → '계정과 기록 모두 지우기'로 언제든 바로 지울 수 있어요. 연장 운영에 동의하지 않았다면 CBT 종료 후 30일 안에, 동의했다면 운영을 마칠 때 미리 알린 뒤 30일 안에 지웁니다."]
 ];
+/* 전체화면 — 브라우저 주소창을 숨긴다. 브라우저는 누른 순간에만 허락하므로, 켜 두면 다음에 열었을 때 첫 터치에서 다시 들어간다.
+   아이폰 Safari는 이 기능이 없어 '홈 화면에 추가'로 안내한다. */
+const FS={el:()=>document.fullscreenElement||document.webkitFullscreenElement||null,can:()=>{const e=document.documentElement;return !!((e.requestFullscreen&&document.fullscreenEnabled!==false)||(e.webkitRequestFullscreen&&document.webkitFullscreenEnabled))},
+ app:()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}},
+ async enter(){const e=document.documentElement;return e.requestFullscreen?e.requestFullscreen({navigationUI:"hide"}):e.webkitRequestFullscreen()},async exit(){return document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen()},
+ pref(v){try{if(v===undefined)return localStorage.getItem("mib_fullscreen")==="1";localStorage.setItem("mib_fullscreen",v?"1":"0")}catch(e){return false}}};
+if(FS.pref()&&FS.can()&&!FS.app())window.addEventListener("click",()=>{if(FS.pref()&&!FS.el())FS.enter().catch(()=>{})},{once:true,capture:true});
+function FullscreenOption({toast}){const [on,setOn]=useState(!!FS.el());useEffect(()=>{const f=()=>setOn(!!FS.el());["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,f));return()=>["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.removeEventListener(n,f))},[]);
+ const ios=/iPhone|iPod/.test(navigator.userAgent),app=FS.app(),can=FS.can()&&!app;
+ async function flip(){const v=!on;try{await (v?FS.enter():FS.exit());FS.pref(v);track("fullscreen",{on:v})}catch(e){toast("이 브라우저에서는 전체화면을 켤 수 없어요. '홈 화면에 추가'로 열면 넓게 볼 수 있어요.")}}
+ return html`<div className="stack"><h2 className="h3">화면</h2>${can?html`<button type="button" className="fs-row" role="switch" aria-checked=${on} onClick=${flip}><span className="grow"><b>전체화면 보기</b><br/><span className="small muted">주소창을 숨기고 화면 가득 봅니다. 켜 두면 다음에 열 때도 첫 터치에 전체화면이 돼요.</span></span><i className="fs-sw" aria-hidden="true"></i></button>`:html`<div className="fs-row"><span className="grow"><b>전체화면 보기</b><br/><span className="small muted">${app?"지금 앱처럼 열려 있어 이미 화면 가득 보고 있어요.":ios?"아이폰은 Safari 공유 버튼 → '홈 화면에 추가'로 만든 아이콘을 누르면 주소창 없이 열려요. 처음 한 번은 다시 로그인해 주세요.":"이 브라우저는 전체화면을 지원하지 않아요. 메뉴에서 '홈 화면에 추가'를 이용해 주세요."}</span></span></div>`}</div>`}
 /* 제작사 정보 — 로그인 화면·설정·도움말 아래에 같은 내용으로 보인다 */
 const Credit=()=>html`<footer className="credit" aria-label="제작사 정보"><span className="eyebrow">CREDIT</span><span>제작/공급: <b>NEXUS Creative Labs</b></span><span>기획/개발: <b>최영태</b></span><small>Copyright 2027. NEXUS INC. All rights reserved.</small></footer>`;
 function HelpSheet({onClose,onFeedback,supportUrl}){

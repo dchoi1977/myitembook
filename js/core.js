@@ -331,6 +331,13 @@ function fingerprint(a){if(!a)return null;const key=[a.sentence||"",(a.keywords|
  if(a.tint&&a.gem&&STONES[a.gem.stone]){const h=hueOf(a.tint),b=hueOf(STONES[a.gem.stone].base);if(h!=null&&b!=null){let d=((h-b+540)%360)-180;hue=clamp(Math.round(d*.3+(R()-.5)*8),-18,18)}}
  return {hue,sat:+((R()-.5)*.34).toFixed(2),ws:+(.9+R()*.2).toFixed(2),hs:+(.94+R()*.1).toFixed(2),tilt:Math.round((R()-.5)*16),side:2+Math.floor(R()*3),mod:[...Array(8)].map(()=>+((R()*2-1)).toFixed(2))}}
 const gemName=g=>g?`${(g.lightName||"").trim()} ${g.stone||"오팔"}`.trim():"";
+/* 젬 소환 — 실사 젬을 굽는 동안: 바닥의 금빛 소환진, 모여드는 빛, 차오르는 핵 */
+const SUMMON_RING=(()=>{const P=(a,r)=>[(100+Math.cos(a)*r).toFixed(1),(100+Math.sin(a)*r).toFixed(1)],T=Math.PI*2;let t="";for(let i=0;i<72;i++){const a=i/72*T,[x,y]=P(a,91),[u,v]=P(a,i%6?88.5:85);t+=`M${x} ${y}L${u} ${v}`}let r="";for(let i=0;i<12;i++){const [x,y]=P(i/12*T,75);r+=`<path transform="translate(${x} ${y}) rotate(${i*30+90})" d="${["M-3-5V5M-3 0L3-5","M0-5V5M-3-2L3 2","M-3-5L3 5M3-5L-3 5","M-3 5V-5L3 0-3 5"][i%4]}"/>`}const tri=o=>[0,1,2].map(i=>P(o+i/3*T,64).join(",")).join(" ");
+ return `<svg viewBox="0 0 200 200" fill="none" stroke="url(#smg)" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="smg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B98427"/><stop offset=".3" stop-color="#FFF0C0"/><stop offset=".55" stop-color="#D9A441"/><stop offset=".8" stop-color="#FFF6D2"/><stop offset="1" stop-color="#8A5A14"/></linearGradient></defs><circle cx="100" cy="100" r="95" stroke-width="2.2"/><circle cx="100" cy="100" r="82" stroke-width="1"/><circle cx="100" cy="100" r="66" stroke-width="1.5"/><path d="${t}" stroke-width=".9"/><g stroke-width="1.5">${r}</g><polygon points="${tri(-Math.PI/2)}" stroke-width="1"/><polygon points="${tri(Math.PI/2)}" stroke-width="1"/><circle cx="100" cy="100" r="31" stroke-width="1"/></svg>`})();
+const SUMMON_MOTES=[...Array(16)].map((_,i)=>{const a=i*2.4,r=40+(i*7)%16;return {"--x":(Math.cos(a)*r).toFixed(1)+"cqw","--y":(Math.sin(a)*r*.9).toFixed(1)+"cqw",animationDelay:-(i*.19%1.9).toFixed(2)+"s"}});
+function GemSummon({g,size,className="",label}){const st=STONES[(g||{}).stone]||STONES["오팔"];const c=st.light==="#FFFFFF"?st.tint:st.light;
+ if(size<110)return html`<div className=${"gem wait "+className} role="img" aria-label=${label} style=${{width:size,height:Math.round(size*1.075)}}></div>`;
+ return html`<div className=${"gem summon "+className} role="img" aria-label=${label} style=${{width:size,height:Math.round(size*1.075),"--sc":c,"--sb":st.base}}><i className="sm-pillar"></i><i className="sm-floor" dangerouslySetInnerHTML=${{__html:SUMMON_RING}}></i><i className="sm-core"></i>${SUMMON_MOTES.map((s,i)=>html`<i key=${i} className="sm-mote" style=${s}></i>`)}</div>`}
 function GemView({g,seed,size=200,className=""}){
  const key=useMemo(()=>rid(),[]);
  const gj=JSON.stringify(g),sd=seed||"mib";const svg=useMemo(()=>gemSVG(g,sd,key),[gj,sd,key]);
@@ -338,9 +345,12 @@ function GemView({g,seed,size=200,className=""}){
  const [on,setOn]=useState(()=>typeof GP!=="undefined"&&GP.on());useEffect(()=>{const f=()=>setOn(GP.on());window.addEventListener("mib:gemstyle",f);return()=>window.removeEventListener("mib:gemstyle",f)},[]);
  /* 큰 젬은 연출을 층으로 나눠 움직이고(gemfx.js), 작은 젬은 한 장에 합쳐 굽는다 */
  const big=size>=110,px=on?gpPx(size):0;const want=on?gpKey(g,sd,px)+(big?"":"|f"):"";const [ph,setPh]=useState(null);
- useEffect(()=>{if(!want)return;let ok=true;Promise.all([gemPhoto(g,sd,px,!big),big?gemFx(g,sd,px):null]).then(([u,fx])=>{if(ok)setPh({k:want,u,fx})}).catch(()=>{});return()=>{ok=false}},[want]);
- const hit=want&&(ph&&ph.k===want?ph:!big&&gpDone.get(want)?{u:gpDone.get(want)}:null);
- if(hit)return html`<div className=${"gem photo "+(big?"live ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}}>${hit.fx&&html`<img className="fx halo" src=${hit.fx.halo} alt="" draggable="false"/><img className="fx ring" src=${hit.fx.ring} alt="" draggable="false"/>`}<img src=${hit.u} alt="" draggable="false"/>${hit.fx&&html`<img className="fx front" src=${hit.fx.front} alt="" draggable="false"/>`}</div>`;
+ /* 돌이 먼저 준비되면 바로 보이고 연출은 뒤따라 스며든다. 못 구웠을 때만(또는 6초가 넘으면) 벡터로 */
+ const [fail,setFail]=useState("");useEffect(()=>{if(!want)return;let ok=true;const t=setTimeout(()=>ok&&setFail(want),6000);const t0=performance.now();const set=p=>{if(ok)setPh(o=>({...(o&&o.k===want?o:{k:want}),...p}))};gemPhoto(g,sd,px,!big).then(u=>{clearTimeout(t);set({u,born:performance.now()-t0>420});if(big)gemFx(g,sd,px).then(fx=>set({fx})).catch(()=>{})}).catch(()=>{clearTimeout(t);if(ok)setFail(want)});return()=>{ok=false;clearTimeout(t)}},[want]);
+ const [hold,setHold]=useState(()=>typeof GP!=="undefined"&&!GP.known);useEffect(()=>{if(!hold)return;const f=()=>setHold(false);const t=setTimeout(f,1500);window.addEventListener("mib:gemstyle",f);return()=>{clearTimeout(t);window.removeEventListener("mib:gemstyle",f)}},[hold]);
+ const hit=want&&(ph&&ph.k===want&&ph.u?ph:gpDone.get(want)&&big?{u:gpDone.get(want),fx:null}:!big&&gpDone.get(want)?{u:gpDone.get(want)}:null);
+ if(hit)return html`<div className=${"gem photo "+(big?"live ":"")+(big&&hit.born?"summoned ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}}>${hit.fx&&html`<img className="fx halo" src=${hit.fx.halo} alt="" draggable="false"/><img className="fx ring" src=${hit.fx.ring} alt="" draggable="false"/>`}<img src=${hit.u} alt="" draggable="false"/>${hit.fx&&html`<img className="fx front" src=${hit.fx.front} alt="" draggable="false"/>`}</div>`;
+ if((want&&fail!==want)||hold)return html`<${GemSummon} g=${g} size=${size} className=${className} label=${gemName(g)+" 젬을 소환하고 있어요"}/>`;
  return html`<div className=${"gem "+(size>=110?"live ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}} dangerouslySetInnerHTML=${{__html:svg}}></div>`;
 }
 const Glyph=({name,size=20})=>html`<span style=${{display:"inline-grid",width:size,height:size}} dangerouslySetInnerHTML=${{__html:glyphSVG(name,`width="${size}" height="${size}"`)}}></span>`;
@@ -484,9 +494,9 @@ function medalSVG(b,earned,frame,id){const c=GROUPS[b.g]||"#465250";const M=MEDA
  <g transform="translate(17,17) scale(.866)" fill="none" stroke="#FFFBF0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${glyph(b.glyph)}</g>
  <path d="M11.5 26.500a19 19 0 0 1 37 0c-9-6.5-28-6.5-37 0z" fill="url(#${id}gl)" clip-path="url(#${id}cp)"/>
  <path d="M12.8 22a18.6 18.6 0 0 1 9.4-9.6" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><circle cx="44.5" cy="43" r="1" fill="#FFFFFF" opacity=".35"/>${pips}${gems}</svg>`}
-function Medal({b,earned,frame=0,size=60}){const [rr,ru]=useRelief("badge",rlBadgeSpec(b,earned,frame),size);const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
+function Medal({b,earned,frame=0,size=60}){const [rr,ru,rw]=useRelief("badge",rlBadgeSpec(b,earned,frame),size);const id=useMemo(()=>"md"+rid(),[]);const svg=useMemo(()=>medalSVG(b,earned,frame,id),[b.id,earned,frame,id]);
  if(ru)return html`<span ref=${rr} className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}}>${RlPic(ru)}</span>`;
- return html`<span ref=${rr} className="medal" aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
+ return html`<span ref=${rr} className=${"medal"+(rw?" rl-wait":"")} aria-hidden="true" style=${{width:size,height:size,display:"inline-block",lineHeight:0}} dangerouslySetInnerHTML=${{__html:svg}}></span>`}
 
 
 /* ───────── example persona (clearly marked) ───────── */

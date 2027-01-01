@@ -205,7 +205,7 @@ function App(){
   <button className="iconbtn" aria-label="도움말" onClick=${()=>setSheet("help")}><${Ico} n="help"/></button>
   ${profile.role==="admin"&&html`<button className="iconbtn" aria-label="운영 콘솔" onClick=${()=>{setRoute("admin");setSheet(null)}}><${Ico} n="cog"/></button>`}
   <button className="iconbtn badged" aria-label=${"알림"+(unread+(newAnn?1:0)?` ${unread+(newAnn?1:0)}개`:"")} onClick=${()=>setSheet("inbox")}><${Ico} n="bell"/>${(unread>0||newAnn)&&html`<span className="count">${unread+(newAnn?1:0)}</span>`}</button>
-  ${route==="home"&&html`<button className="iconbtn" aria-label="연결 지도와 내 데이터" onClick=${()=>setSheet("data")}><${Ico} n="data"/></button>`}
+  ${route==="home"&&html`<button className="iconbtn" aria-label="설정과 내 데이터" onClick=${()=>setSheet("data")}><${Ico} n="data"/></button>`}
  </div></header>`;
  const demoBar=demo&&html`<div className="demo-bar wrap"><span>예시 인물 '서윤'으로 둘러보는 중 · 저장되지 않음</span><button onClick=${endDemo}>${real&&real.st&&real.st.analysis?"내 카드로 돌아가기":"나의 결 찾기"}</button></div>`;
  const rt={aiReady,ytReady};
