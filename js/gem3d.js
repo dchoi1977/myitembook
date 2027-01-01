@@ -87,17 +87,21 @@ function addGemStage(THREE,scene,gem,g,seed,cam,aspect){
 function Gem3DView({g,seed,name,onClose}){useBackLayer(onClose);
  const host=useRef(null);const [state,setState]=useState("loading");
  useEffect(()=>{let alive=true,raf=0,ren=null,cleanup=()=>{};
-  loadThree().then(THREE=>{if(!alive||!host.current)return;const el=host.current;const W=el.clientWidth,H=el.clientHeight;
+  loadThree().then(async THREE=>{if(!alive||!host.current)return;const el=host.current;const W=el.clientWidth,H=el.clientHeight;
    ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.setSize(W,H);ren.outputEncoding=THREE.sRGBEncoding;el.appendChild(ren.domElement);
    const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(32,W/H,.1,50);cam.position.set(0,.25,6.2);cam.lookAt(0,0,0);
    const S=gem3dSpec(g,seed);
    scene.add(new THREE.HemisphereLight(0xffffff,0x2a3a36,.42));const k=new THREE.DirectionalLight(0xffffff,1.05);k.position.set(-3,4,5);scene.add(k);const rim=new THREE.DirectionalLight(new THREE.Color(S.glow),.9);rim.position.set(3,-1,-4);scene.add(rim);const fill=new THREE.PointLight(new THREE.Color(S.st.light),.6,12);fill.position.set(2,1,3);scene.add(fill);
-   const gem=buildGem3D(THREE,S);scene.add(gem);const stage=addGemStage(THREE,scene,gem,g,seed,cam,W/H);gem.position.y+=0;
-   let rx=-.12,ry=0,vx=0,vy=.006,drag=null,idle=0;
+   /* 실사 젬이 켜져 있으면 사진으로 빚은 입체를, 실패하면 예전 입체를 보여 준다 */
+   let gem=null,stage=null,photo=null;if(typeof GP!=="undefined"&&GP.on()){const keep=scene.children.length;try{photo=await photoStage3D(THREE,scene,g,seed,cam,W/H,H*ren.getPixelRatio());gem=photo.grp}catch(e){photo=null;while(scene.children.length>keep)scene.remove(scene.children[keep])}}
+   if(!alive){ren.dispose();return}
+   if(!photo){gem=buildGem3D(THREE,S);scene.add(gem);stage=addGemStage(THREE,scene,gem,g,seed,cam,W/H)}
+   const rest=photo?.14:-.12,lim=photo?[-.35,.9]:[-1.1,1.1];
+   let rx=rest,ry=0,vx=0,vy=.006,drag=null,idle=0;
    const down=e=>{drag={x:e.clientX,y:e.clientY};idle=0;el.setPointerCapture&&el.setPointerCapture(e.pointerId)};
-   const move=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};vy=dx*.008;vx=dy*.006;ry+=vy;rx=clamp(rx+vx,-1.1,1.1)};
+   const move=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};vy=dx*.008;vx=dy*.006;ry+=vy;rx=clamp(rx+vx,lim[0],lim[1])};
    const up=()=>{drag=null};el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
-   const tick=()=>{if(!drag){idle++;vy+=((idle>40?.006:0)-vy)*.04;vx*=.92;ry+=vy;rx+=(-.12-rx)*.01}gem.rotation.set(rx,ry,0);const tt=performance.now()/1000;stage.inner.material.opacity=.62+.26*Math.max(0,Math.cos(ry))*(.92+.08*Math.sin(tt*1.6));stage.back.material.opacity=.92+.08*Math.sin(tt*.9);ren.render(scene,cam);raf=requestAnimationFrame(tick)};tick();setState("ready");
+   const tick=()=>{if(!drag){idle++;vy+=((idle>40?.006:0)-vy)*.04;vx*=.92;ry+=vy;rx+=(rest-rx)*.01}gem.rotation.set(rx,ry,0);const tt=performance.now()/1000;if(photo)photo.tick(tt,rx,ry);else{stage.inner.material.opacity=.62+.26*Math.max(0,Math.cos(ry))*(.92+.08*Math.sin(tt*1.6));stage.back.material.opacity=.92+.08*Math.sin(tt*.9)}ren.render(scene,cam);raf=requestAnimationFrame(tick)};tick();setState("ready");
    cleanup=()=>{el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
   }).catch(()=>alive&&setState("fail"));
   const k=e=>{if(e.key==="Escape")onClose()};window.addEventListener("keydown",k);

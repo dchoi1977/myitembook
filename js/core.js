@@ -336,10 +336,11 @@ function GemView({g,seed,size=200,className=""}){
  const gj=JSON.stringify(g),sd=seed||"mib";const svg=useMemo(()=>gemSVG(g,sd,key),[gj,sd,key]);
  /* 실사 젬: 켜져 있으면 사진으로 구운 그림을 받아 바꿔 끼운다. 그전까지, 또는 실패하면 벡터 그대로 */
  const [on,setOn]=useState(()=>typeof GP!=="undefined"&&GP.on());useEffect(()=>{const f=()=>setOn(GP.on());window.addEventListener("mib:gemstyle",f);return()=>window.removeEventListener("mib:gemstyle",f)},[]);
- const want=on?gpKey(g,sd,gpPx(size)):"";const [ph,setPh]=useState(null);
- useEffect(()=>{if(!want)return;let ok=true;gemPhoto(g,sd,gpPx(size)).then(u=>{if(ok)setPh({k:want,u})}).catch(()=>{});return()=>{ok=false}},[want]);
- const hit=want&&(ph&&ph.k===want?ph.u:gpDone.get(want));const line=useMemo(()=>hit?gemSVG(g,sd,key,{photo:true}):null,[!!hit,gj,sd]);
- if(hit)return html`<div className=${"gem photo "+(size>=110?"live ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}}><i className="gp-l b" dangerouslySetInnerHTML=${{__html:line.back}}></i><img src=${hit} alt="" draggable="false"/><i className="gp-l" dangerouslySetInnerHTML=${{__html:line.front}}></i></div>`;
+ /* 큰 젬은 연출을 층으로 나눠 움직이고(gemfx.js), 작은 젬은 한 장에 합쳐 굽는다 */
+ const big=size>=110,px=on?gpPx(size):0;const want=on?gpKey(g,sd,px)+(big?"":"|f"):"";const [ph,setPh]=useState(null);
+ useEffect(()=>{if(!want)return;let ok=true;Promise.all([gemPhoto(g,sd,px,!big),big?gemFx(g,sd,px):null]).then(([u,fx])=>{if(ok)setPh({k:want,u,fx})}).catch(()=>{});return()=>{ok=false}},[want]);
+ const hit=want&&(ph&&ph.k===want?ph:!big&&gpDone.get(want)?{u:gpDone.get(want)}:null);
+ if(hit)return html`<div className=${"gem photo "+(big?"live ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}}>${hit.fx&&html`<img className="fx halo" src=${hit.fx.halo} alt="" draggable="false"/><img className="fx ring" src=${hit.fx.ring} alt="" draggable="false"/>`}<img src=${hit.u} alt="" draggable="false"/>${hit.fx&&html`<img className="fx front" src=${hit.fx.front} alt="" draggable="false"/>`}</div>`;
  return html`<div className=${"gem "+(size>=110?"live ":"")+className} role="img" aria-label=${gemName(g)+" 젬"} style=${{width:size,height:Math.round(size*1.075)}} dangerouslySetInnerHTML=${{__html:svg}}></div>`;
 }
 const Glyph=({name,size=20})=>html`<span style=${{display:"inline-grid",width:size,height:size}} dangerouslySetInnerHTML=${{__html:glyphSVG(name,`width="${size}" height="${size}"`)}}></span>`;
