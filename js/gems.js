@@ -13,7 +13,7 @@ async function renderPublicCardImage(card,name){
  x.textAlign="right";x.fillText(d.title?d.title+" "+name:"@"+name,W-90,120);x.textAlign="center";
  if(typeof drawAgeDepth==="function")drawAgeDepth(x,d.gem&&d.gem.rings);
  if(typeof drawConstellation==="function"&&d.zodiac)drawConstellation(x,zodiacByKey(d.zodiac));
- const g=await gemDrawable(d.gem||{},d.gemName||name,"pc",520,559);x.drawImage(g,(W-520)/2,170);
+ const g=await gemDrawable(d.gem||{},d.gemName||name,"pc",520,559);x.drawImage(g,(W-520)/2,170,520,559);
  x.fillStyle="#173D3B";x.font=`700 60px ${SERIF}`;x.fillText(d.gemName||"",W/2,800);
  const CR=d.crests||[],ML=(d.sample||d.mottoOwn)?(d.motto||""):"",IDL=CR.length>0||!!ML;
  if(d.sentence){x.fillStyle="#1F2A28";x.font=`500 40px ${SERIF}`;wrapLines(x,d.sentence,W-220,IDL?2:3).forEach((l,i)=>x.fillText(l,W/2,880+i*60))}

@@ -154,7 +154,7 @@ async function renderShareImage(kind,{st,stats,profile}){
   const f=st.first||{gem:a.gem,sentence:displaySentence(a),keywords:displayKeywords(a),at:a.at};
   x.fillStyle="#173D3B";x.font=`700 54px ${SERIF}`;x.fillText("일주일 전과 지금",W/2,215);
   const g1=await gemDrawable({...f.gem},st.createdAt,"s1",360,387),g2=await gemDrawable(now,st.createdAt,"s2",360,387);
-  x.drawImage(g1,110,270);x.drawImage(g2,W-470,270);
+  x.drawImage(g1,110,270,360,387);x.drawImage(g2,W-470,270,360,387);
   x.font=`700 30px ${SANS}`;x.fillStyle="#66706E";x.fillText("Day 1",290,700);x.fillText("Day "+Math.min(stats.day||7,99),W-290,700);
   x.font=`700 34px ${SERIF}`;x.fillStyle="#173D3B";x.fillText(gemName(f.gem),290,750);x.fillText(gemName(now),W-290,750);
   x.fillStyle="#A87B2A";x.font=`700 60px ${SANS}`;x.fillText("→",W/2,470);
@@ -166,7 +166,7 @@ async function renderShareImage(kind,{st,stats,profile}){
  }else{
   if(typeof drawAgeDepth==="function")drawAgeDepth(x,now&&now.rings);
   if(typeof drawConstellation==="function")drawConstellation(x,myZodiac(st));
-  const g=await gemDrawable(now,st.createdAt,"s0",520,559);x.drawImage(g,(W-520)/2,170);
+  const g=await gemDrawable(now,st.createdAt,"s0",520,559);x.drawImage(g,(W-520)/2,170,520,559);
   x.fillStyle="#173D3B";x.font=`700 60px ${SERIF}`;x.fillText(gemName(now),W/2,800);
   const CR=typeof shownCrests==="function"?shownCrests(st):[];const ML=(()=>{const I=st.identity||{};return I.lineOff?"":(I.motto||"").trim()})();const IDL=CR.length>0||!!ML;
   x.fillStyle="#1F2A28";x.font=`500 40px ${SERIF}`;wrapLines(x,displaySentence(a),W-220,IDL?2:3).forEach((l,i)=>x.fillText(l,W/2,880+i*60));
