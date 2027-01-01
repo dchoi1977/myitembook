@@ -6,6 +6,7 @@ const MIB_CONFIG={
  fn:"https://zhkltyckrbqusdemegzu.supabase.co/functions/v1/mib-api",
  fnPub:"https://zhkltyckrbqusdemegzu.supabase.co/functions/v1/mib-pub",
  fnPage:"https://zhkltyckrbqusdemegzu.supabase.co/functions/v1/mib-page",
+ fnGrow:"https://zhkltyckrbqusdemegzu.supabase.co/functions/v1/mib-grow",
  fnLink:"https://zhkltyckrbqusdemegzu.supabase.co/functions/v1/mib-link",
  cohort:"CBT 1기",
  days:7,

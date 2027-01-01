@@ -1199,6 +1199,11 @@ body:has(.tg) .tabbar,body:has(.tg) .fab,body:has(.gn) .tabbar,body:has(.gn) .fa
 /* 함께 자라기 · 롤모델 */
 .grow-rows{display:flex;flex-direction:column;gap:6px}
 .grow-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px}
+.sgrow{display:grid;gap:12px}.sgrow h3{font-size:19px;line-height:1.4;word-break:keep-all}.sgrow p,.sgrow .reads,.sgrow .checkline{word-break:keep-all}
+.sgp{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--paper)}.sgp>b{font-family:var(--serif);font-size:17px;color:var(--accent);line-height:1.4}
+.sgp p{margin:0;line-height:1.55}.sgp .row{gap:8px}.sgp .btn{min-height:44px}
+.sgp-log{display:grid;gap:6px;font-size:13px;color:var(--ink-2)}.sgp-log div{display:flex;align-items:center;gap:10px;justify-content:space-between}.sgp-log time{flex:none;color:var(--ink-3)}
+.sgrow details summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--accent);padding:10px 0}.sgrow details>*+*{margin-top:10px}
 .grow-n{font-weight:700;font-size:14px}.grow-pips{display:flex;gap:4px}.grow-pips i{flex:1;height:7px;border-radius:4px;background:var(--line)}.grow-pips i.on{background:linear-gradient(90deg,var(--accent),var(--gold))}
 .grow-v{min-width:44px;text-align:right}
 .role-item{border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -1279,44 +1284,45 @@ html:fullscreen{background:var(--paper);overflow:auto}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=140"></script>
-<script src="js/core.js?v=140"></script>
-<script src="js/gemphoto.js?v=140"></script>
-<script src="js/gemfx.js?v=140"></script>
-<script src="js/relief.js?v=140"></script>
-<script src="js/zodiac.js?v=140"></script>
-<script src="js/stage.js?v=140"></script>
-<script src="js/api.js?v=140"></script>
-<script src="js/support.js?v=140"></script>
-<script src="js/avatars.js?v=140"></script>
-<script src="js/links.js?v=140"></script>
-<script src="js/traces.js?v=140"></script>
-<script src="js/resume.js?v=140"></script>
-<script src="js/honors.js?v=140"></script>
-<script src="js/google.js?v=140"></script>
-<script src="js/screens.js?v=140"></script>
-<script src="js/social.js?v=140"></script>
-<script src="js/ops.js?v=140"></script>
-<script src="js/quick.js?v=140"></script>
-<script src="js/heart.js?v=140"></script>
-<script src="js/evolve.js?v=140"></script>
-<script src="js/achieve.js?v=140"></script>
-<script src="js/bonds.js?v=140"></script>
-<script src="js/gems.js?v=140"></script>
-<script src="js/gemnews.js?v=140"></script>
-<script src="js/mindnotes.js?v=140"></script>
-<script src="js/showcase.js?v=140"></script>
-<script src="js/ask.js?v=140"></script>
-<script src="js/places.js?v=140"></script>
-<script src="js/updates.js?v=140"></script>
-<script src="js/insignia.js?v=140"></script>
-<script src="js/gem3d.js?v=140"></script>
-<script src="js/gem3dphoto.js?v=140"></script>
-<script src="js/gemwhy.js?v=140"></script>
-<script src="js/together.js?v=140"></script>
-<script src="js/grow.js?v=140"></script>
-<script src="js/samples.js?v=140"></script>
-<script src="js/continue.js?v=140"></script>
-<script src="js/app.js?v=140"></script>
+<script src="js/config.js?v=141"></script>
+<script src="js/core.js?v=141"></script>
+<script src="js/gemphoto.js?v=141"></script>
+<script src="js/gemfx.js?v=141"></script>
+<script src="js/relief.js?v=141"></script>
+<script src="js/zodiac.js?v=141"></script>
+<script src="js/stage.js?v=141"></script>
+<script src="js/api.js?v=141"></script>
+<script src="js/support.js?v=141"></script>
+<script src="js/avatars.js?v=141"></script>
+<script src="js/links.js?v=141"></script>
+<script src="js/traces.js?v=141"></script>
+<script src="js/resume.js?v=141"></script>
+<script src="js/honors.js?v=141"></script>
+<script src="js/google.js?v=141"></script>
+<script src="js/screens.js?v=141"></script>
+<script src="js/social.js?v=141"></script>
+<script src="js/ops.js?v=141"></script>
+<script src="js/quick.js?v=141"></script>
+<script src="js/heart.js?v=141"></script>
+<script src="js/evolve.js?v=141"></script>
+<script src="js/achieve.js?v=141"></script>
+<script src="js/bonds.js?v=141"></script>
+<script src="js/gems.js?v=141"></script>
+<script src="js/gemnews.js?v=141"></script>
+<script src="js/mindnotes.js?v=141"></script>
+<script src="js/showcase.js?v=141"></script>
+<script src="js/ask.js?v=141"></script>
+<script src="js/places.js?v=141"></script>
+<script src="js/updates.js?v=141"></script>
+<script src="js/insignia.js?v=141"></script>
+<script src="js/gem3d.js?v=141"></script>
+<script src="js/gem3dphoto.js?v=141"></script>
+<script src="js/gemwhy.js?v=141"></script>
+<script src="js/together.js?v=141"></script>
+<script src="js/grow.js?v=141"></script>
+<script src="js/selfgrow.js?v=141"></script>
+<script src="js/samples.js?v=141"></script>
+<script src="js/continue.js?v=141"></script>
+<script src="js/app.js?v=141"></script>
 </body>
 </html>

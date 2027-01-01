@@ -90,6 +90,44 @@ async function scenario(browser, port, name, opts) {
   return real.length;
 }
 
+// self-growing gem: hidden without the lab invite; connect → answer → log → disconnect with it
+async function growScenario(browser, port) {
+  console.log('grow'); let bad = 0; const ok = (l, c) => { console.log(c ? '  ✓' : '  ✗', l); if (!c) bad++ };
+  for (const lab of [false, true]) {
+    const ctx = await browser.newContext({ ...devices['Pixel 7'] }), page = await ctx.newPage(), errs = [], calls = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.addInitScript(l => { window.__RPC = { grow_allowed_me: () => l }; localStorage.setItem('mib_seen_updates', '9999'); localStorage.setItem('mib_fullscreen', '0'); window.google = { accounts: { oauth2: { initCodeClient: o => ({ requestCode: () => setTimeout(() => o.callback({ code: 'c' }), 50) }) } } } }, lab);
+    const S = { ready: true, link: null, pieces: [], runs: [] };
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
+      const u = r.request().url(), k = Object.keys(CDN).find(k => u.includes(k)); if (k) return r.fulfill({ path: CDN[k], contentType: 'text/javascript' });
+      let out = { ok: true };
+      if (/mib-grow/.test(u) && r.request().method() === 'POST') { const b = r.request().postDataJSON(); calls.push(b); const at = new Date().toISOString();
+        if (b.action === 'connect') { S.link = { scopes: ['cal', 'yt'], status: 'on', connected_at: at }; S.pieces = [1, 2, 3].map(i => ({ id: i, kind: ['lasting', 'taste', 'change'][i - 1], source: i === 1 ? 'calendar' : 'youtube', title: '저녁마다 오르는 벽', body: '평일 저녁에 클라이밍 일정이 꾸준히 이어져요.', why: '클라이밍(12회), 볼더링 모임', state: 'new', created_at: at })); S.runs = [{ how: 'first', result: 'grown', pieces: 3, read_counts: { cal_new: 40, sub_new: 20, skipped: 4 }, created_at: at }]; out = { run: { result: 'grown', pieces: 3 }, ...S } }
+        else if (b.action === 'answer') { S.pieces.find(p => p.id === b.id).state = b.state }
+        else if (b.action === 'disconnect') { S.link = null; if (b.wipe) { S.pieces = []; S.runs = [] } } else out = S }
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+      return r.fulfill({ status: /functions/.test(u) || /fonts/.test(u) ? 200 : 404, headers: cors, contentType: 'application/json', body: JSON.stringify(out) });
+    });
+    await page.goto(`http://127.0.0.1:${port}/index.html`); await page.waitForSelector('.tabbar');
+    if (!lab) { await page.waitForTimeout(2500); ok('hidden for ordinary accounts', !(await page.locator('.sgrow').count()) && !calls.length); await ctx.close(); continue }
+    try {
+      await page.evaluate(() => { __T.settings.push({ key: 'google_client_id', value: 'x' }) }); await page.reload();
+      await page.addInitScript(() => { const t = setInterval(() => { if (window.__T) { clearInterval(t); __T.settings.push({ key: 'google_client_id', value: 'x' }) } }, 1) }); await page.reload();
+      const c = page.locator('.sgrow'); await c.locator('text=구글로 연결하기').waitFor(); await c.screenshot({ path: path.join(OUT, 'grow-1.png') });
+      ok('needs consent', await c.locator('text=구글로 연결하기').isDisabled());
+      await c.locator('.checkline input').check(); await c.locator('text=구글로 연결하기').click(); await c.locator('.sgp').first().waitFor(); await c.screenshot({ path: path.join(OUT, 'grow-2.png') });
+      for (const t of ['맞아요', '아니에요', '숨기기']) { const n = await c.locator('.sgp').count(); await c.locator('.sgp').first().locator(`button:has-text("${t}")`).click(); await page.waitForFunction(n => document.querySelectorAll('.sgp').length === n - 1, n) }
+      ok('answers sent', calls.filter(x => x.action === 'answer').map(x => x.state).join() === 'keep,no,hide');
+      await c.locator('summary').click(); await page.waitForTimeout(200); await c.screenshot({ path: path.join(OUT, 'grow-3.png') });
+      await page.waitForFunction(() => (__T.app_state[0].data.grown || []).length === 1, null, { timeout: 8000 }); ok('kept piece stored with the gem', true);
+      ok('kept piece reaches the reading', await page.evaluate(() => sgPromptBlock(__T.app_state[0].data).includes('저녁마다')));
+      await c.locator('text=연결 끊기').click(); await c.locator('text=모두 지우기').click(); await c.locator('text=구글로 연결하기').waitFor(); ok('disconnect and erase', true);
+    } catch (e) { ok(e.message.split('\n')[0], false) }
+    ok('no page errors ' + errs.join(), !errs.length); await ctx.close();
+  }
+  return bad;
+}
+
 srv.listen(0, '127.0.0.1', async () => {
   const port = srv.address().port; const which = process.argv[2];
   const browser = await chromium.launch(); let bad = 0;
@@ -97,6 +135,7 @@ srv.listen(0, '127.0.0.1', async () => {
     if (!which || which === 'mobile') bad += await scenario(browser, port, 'mobile', { device: 'Pixel 7' });
     if (!which || which === 'desktop') bad += await scenario(browser, port, 'desktop', {});
     if (!which || which === 'photo') bad += await scenario(browser, port, 'photo', { device: 'Pixel 7', photo: true, init: { __GEM: 'admin' } });
+    if (!which || which === 'grow') bad += await growScenario(browser, port);
     if (!which || which === 'phase') bad += await scenario(browser, port, 'phase', { device: 'Pixel 7', phase: true, init: { __PHASE: { stage: 'extended', cbt_end: '2026-11-17', label: '1기 연장 운영' } } });
   } finally { await browser.close(); srv.close() }
   console.log(bad ? `FAILED (${bad})` : 'ALL OK'); process.exit(bad ? 1 : 0);
