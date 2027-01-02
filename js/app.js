@@ -146,10 +146,15 @@ function App(){const fabMini=useScrolled(60);
  function endDemo(){if(real){setSt(real.st);setItems(real.items)}setDemo(false);setSheet(null);setRoute(real&&real.st&&real.st.analysis?"home":"welcome");setReal(null)}
  function startFlow(){setSheet(null);setRoute(draft.quick&&draft.quick.done?"quickdone":"quick");track("flow_start")}
 
+ function promptCtx(st){window.__promptStays=(st.stays||[]).slice(-60);window.__promptHeart=[typeof hqPromptBlock==="function"?hqPromptBlock(st):"",typeof sgPromptBlock==="function"?sgPromptBlock(st):""].filter(Boolean).join("\n\n");window.__promptIdentity=(()=>{const I=st.identity||{};if(I.useAI===false)return null;const E=(I.entries||[]).filter(e=>e.cat!=="home"&&!e.hidden);return ID_CATS.filter(c=>c.k!=="home"&&!c.noAI).map(c=>{const L=E.filter(e=>e.cat===c.k);return L.length?`- ${c.n}(${c.q}): ${L.map(e=>[e.name,e.type,e.extra,e.tier,e.year].filter(Boolean).join(" · ")).join(" / ")}`:null}).filter(Boolean)})();}
+ /* 화면을 옮기지 않고 새 기록으로 조용히 다시 읽는다 (js/autoread.js) — 결과만 돌려주고 적용은 부른 쪽에서 한다 */
+ async function quietRead(sources,more){const s0=stRef.current;promptCtx(s0);window.__promptHeart=[window.__promptHeart,more].filter(Boolean).join("\n\n");const quick=s0.quick||null;
+  const prompt=buildPrompt({quick,know:s0.know,sources,answers:s0.answers||["","",""],photoCount:0,items:itemsRef.current,feedback:null,prev:s0.analysis,logs:s0.logs,stepsDone:s0.steps.done.length?[(s0.steps.current||s0.analysis.firstStep||{}).title].filter(Boolean):[],reflections:s0.reflections});
+  return normAnalysis(await api.aiJSON({task:"read",prompt,images:[]}),{quick,know:s0.know,links:sources.links})}
  async function runAnalysis(feedback){
   ctl.current=new AbortController();setReading({status:"waiting",chars:0,error:null});setRoute("reading");
   const prev=st.analysis;const t0=Date.now();
-  const quick=draft.quick||st.quick||null;window.__promptStays=(st.stays||[]).slice(-60);window.__promptHeart=[typeof hqPromptBlock==="function"?hqPromptBlock(st):"",typeof sgPromptBlock==="function"?sgPromptBlock(st):""].filter(Boolean).join("\n\n");window.__promptIdentity=(()=>{const I=st.identity||{};if(I.useAI===false)return null;const E=(I.entries||[]).filter(e=>e.cat!=="home"&&!e.hidden);return ID_CATS.filter(c=>c.k!=="home"&&!c.noAI).map(c=>{const L=E.filter(e=>e.cat===c.k);return L.length?`- ${c.n}(${c.q}): ${L.map(e=>[e.name,e.type,e.extra,e.tier,e.year].filter(Boolean).join(" · ")).join(" / ")}`:null}).filter(Boolean)})();const prompt=buildPrompt({quick,know:st.know,sources:draft.sources,answers:draft.answers,photoCount:draft.photos.length,items,feedback,prev,logs:prev?st.logs:null,stepsDone:prev?(st.steps.done.length?[(st.steps.current||prev.firstStep).title]:[]):null,reflections:prev?st.reflections:null});
+  const quick=draft.quick||st.quick||null;promptCtx(st);const prompt=buildPrompt({quick,know:st.know,sources:draft.sources,answers:draft.answers,photoCount:draft.photos.length,items,feedback,prev,logs:prev?st.logs:null,stepsDone:prev?(st.steps.done.length?[(st.steps.current||prev.firstStep).title]:[]):null,reflections:prev?st.reflections:null});
   track("analysis_start",{re:!!prev,fb:!!feedback,photos:draft.photos.length,len:prompt.length});
   try{
    const images=[];for(const f of draft.photos.slice(0,4))images.push(await imageForAI(f));
@@ -217,7 +222,7 @@ function App(){const fabMini=useScrolled(60);
   ${typeof MnBanner==="function"&&html`<${MnBanner} n=${minds.length} onOpen=${()=>setMindOpen(true)}/>`}
   ${typeof LevelUpBanner==="function"&&st.analysis&&html`<${LevelUpBanner} st=${st} stats=${stats} update=${update} onOpen=${openSheet}/>`}
   ${!!newAnn&&html`<button className="panel ann" onClick=${()=>setSheet("inbox")}><span className="eyebrow">운영 공지</span><b>${anns[0].title}</b></button>`}
-  ${typeof SelfGrow==="function"&&html`<${SelfGrow} uid=${uid} st=${st} update=${update} toast=${toast} onReread=${()=>openSheet("reread")}/>`}
+  ${typeof SelfGrow==="function"&&html`<${SelfGrow} uid=${uid} st=${st} update=${update} toast=${toast} quietRead=${quietRead}/>`}
   ${typeof HeartCard==="function"&&html`<${HeartCard} st=${st} update=${update} toast=${toast} demo=${demo} canAI=${canAI} onOpen=${openSheet} onReread=${()=>openSheet("reread")}/>`}
 </div>`;
  const mid=!demo&&html`<div className="stack">

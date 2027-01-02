@@ -97,10 +97,13 @@ async function growScenario(browser, port) {
     const ctx = await browser.newContext({ ...devices['Pixel 7'] }), page = await ctx.newPage(), errs = [], calls = [];
     page.on('pageerror', e => errs.push(e.message));
     await page.addInitScript(l => { window.__RPC = { grow_allowed_me: () => l }; localStorage.setItem('mib_seen_updates', '9999'); localStorage.setItem('mib_fullscreen', '0'); window.google = { accounts: { oauth2: { initCodeClient: o => ({ requestCode: () => setTimeout(() => o.callback({ code: 'c' }), 50) }) } } } }, lab);
+    const window_n = { n: 20 };
     const S = { ready: true, link: null, pieces: [], runs: [] };
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
       const u = r.request().url(), k = Object.keys(CDN).find(k => u.includes(k)); if (k) return r.fulfill({ path: CDN[k], contentType: 'text/javascript' });
       let out = { ok: true };
+      if (/mib-link/.test(u) && r.request().method() === 'POST') { const b = r.request().postDataJSON(); calls.push({ link: b.kind }); const it = n => Array.from({ length: n }, (_, i) => ({ t: '글 ' + (n - i), d: new Date(Date.now() - (30 - n + i) * 864e5 / 10).toISOString() })); out = { kind: b.kind, profile: { title: '영태의 기록', url: 'x' }, items: it(window_n.n), total: window_n.n } }
+      if (/mib-api/.test(u) && r.request().method() === 'POST') { const b = r.request().postDataJSON(); if (b.action === 'ai' && b.task === 'read') { calls.push({ ai: b.prompt }); const ax = ['관찰', '설명', '탐험', '손끝', '연결', '기록'].map(name => ({ name, level: .7, evidence: ['[네이버] 글'], reading: '읽음' })); out = { text: JSON.stringify({ sentence: '새 기록으로 다시 읽은 한 문장', keywords: ['기록', '탐험', '연결'], gem: { values: [{ name: '호기심·자유', score: 80 }], domains: ['글'], focus: 50, structure: 50, pace: 50, years: 1, perWeek: 2 }, axes: ax, firstStep: { title: '한 줄', minutes: 5, why: '이어서' }, stepIdeas: [], turningPoints: [] }) } } }
       if (/mib-grow/.test(u) && r.request().method() === 'POST') { const b = r.request().postDataJSON(); calls.push(b); const at = new Date().toISOString();
         if (b.action === 'connect') { S.link = { scopes: ['cal', 'yt'], status: 'on', connected_at: at }; S.pieces = [1, 2, 3].map(i => ({ id: i, kind: ['lasting', 'taste', 'change'][i - 1], source: i === 1 ? 'calendar' : 'youtube', title: '저녁마다 오르는 벽', body: '평일 저녁에 클라이밍 일정이 꾸준히 이어져요.', why: '클라이밍(12회), 볼더링 모임', state: 'new', created_at: at })); S.runs = [{ how: 'first', result: 'grown', pieces: 3, read_counts: { cal_new: 40, sub_new: 20, skipped: 4 }, created_at: at }]; out = { run: { result: 'grown', pieces: 3 }, ...S } }
         else if (b.action === 'answer') { S.pieces.find(p => p.id === b.id).state = b.state }
@@ -113,16 +116,31 @@ async function growScenario(browser, port) {
     try {
       await page.evaluate(() => { __T.settings.push({ key: 'google_client_id', value: 'x' }) }); await page.reload();
       await page.addInitScript(() => { const t = setInterval(() => { if (window.__T) { clearInterval(t); __T.settings.push({ key: 'google_client_id', value: 'x' }) } }, 1) }); await page.reload();
-      const c = page.locator('.sgrow'); await c.locator('text=구글로 연결하기').waitFor(); await c.screenshot({ path: path.join(OUT, 'grow-1.png') });
+      const c = page.locator('.sgrow'); await c.locator('text=구글 캘린더·유튜브 취향도').click(); await c.locator('text=구글로 연결하기').waitFor(); await page.waitForTimeout(1200); await c.screenshot({ path: path.join(OUT, 'grow-1.png') });
       ok('needs consent', await c.locator('text=구글로 연결하기').isDisabled());
-      await c.locator('.checkline input').check(); await c.locator('text=구글로 연결하기').click(); await c.locator('.sgp').first().waitFor(); await c.screenshot({ path: path.join(OUT, 'grow-2.png') });
+      await c.locator('.sg-g .checkline input').check(); await c.locator('text=구글로 연결하기').click(); await c.locator('.sgp').first().waitFor(); await c.screenshot({ path: path.join(OUT, 'grow-2.png') });
       for (const t of ['맞아요', '아니에요', '숨기기']) { const n = await c.locator('.sgp').count(); await c.locator('.sgp').first().locator(`button:has-text("${t}")`).click(); await page.waitForFunction(n => document.querySelectorAll('.sgp').length === n - 1, n) }
       ok('answers sent', calls.filter(x => x.action === 'answer').map(x => x.state).join() === 'keep,no,hide');
-      await c.locator('summary').click(); await page.waitForTimeout(200); await c.screenshot({ path: path.join(OUT, 'grow-3.png') });
+      await c.locator('summary:has-text("구글에서 읽은")').click(); await page.waitForTimeout(200); await c.screenshot({ path: path.join(OUT, 'grow-3.png') });
       await page.waitForFunction(() => (__T.app_state[0].data.grown || []).length === 1, null, { timeout: 8000 }); ok('kept piece stored with the gem', true);
       ok('kept piece reaches the reading', await page.evaluate(() => sgPromptBlock(__T.app_state[0].data).includes('저녁마다')));
-      await c.locator('text=연결 끊기').click(); await c.locator('text=모두 지우기').click(); await c.locator('text=구글로 연결하기').waitFor(); ok('disconnect and erase', true);
+      await c.locator('text=연결 끊기').click(); await c.locator('text=모두 지우기').click(); await c.locator('.sg-g').waitFor(); ok('disconnect and erase', true);
     } catch (e) { ok(e.message.split('\n')[0], false) }
+    try {
+      const c = page.locator('.sgrow'), data = () => page.evaluate(() => JSON.parse(JSON.stringify(__T.app_state[0].data)));
+      ok('detects addresses', await page.evaluate(() => { const k = x => { try { return arDetect(x).kind } catch (e) { return e.code } }; return [k('m.blog.naver.com/abc'), k('https://www.youtube.com/@abc'), k('abc.tistory.com'), k('instagram.com/abc'), k('abc'), k('my.site.kr')].join() === 'naverblog,yt,tistory,ar_wall,ar_addr,rss' }));
+      await c.locator('input[aria-label="내 공개 주소"]').fill('blog.naver.com/abc'); if (await c.locator('form + .checkline input').count()) await c.locator('form + .checkline input').check();
+      const a0 = (await data()).analyses; await c.locator('form button').click(); await c.locator('.sgp-src b').waitFor();
+      await page.waitForFunction(n => __T.app_state[0].data.analyses === n + 1, a0, { timeout: 9000 }); let d = await data(); ok('linking re-reads the gem by itself', d.analysis.sentence.startsWith('새 기록으로') && calls.filter(x => x.ai).length === 1 && calls.find(x => x.ai).ai.includes('지난 해석') && calls.find(x => x.ai).ai.includes('영태의 기록'));
+      // badge and gem ceremonies may follow any change: close them whenever they cover the screen
+      await page.addLocatorHandler(page.locator('button:text-matches("^(좋아요!?|멋지다!.*|젬 확인하기|배지 확인하기|닫기)$"):visible').first(), b => b.click({ timeout: 3000 }).catch(() => {}));
+      await c.locator('summary:has-text("스스로 읽은 기록")').click(); await page.waitForTimeout(3200); await c.screenshot({ path: path.join(OUT, 'grow-4.png') });
+      ok('no second read when nothing changed', calls.filter(x => x.ai).length === 1);
+      window_n.n = 24; await page.evaluate(() => { const s = __T.app_state[0]; s.data.sources.links.forEach(l => l.at -= 13 * 3600e3); s.data.analysis.at -= 4 * 864e5; s.data.visibility.public = true; s.updated_at = new Date(Date.now() + 5000).toISOString(); window.dispatchEvent(new Event('focus')) }); await page.waitForTimeout(900);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await c.locator('text=새로 읽은 모습이 준비됐어요').waitFor({ timeout: 9000 }); await c.screenshot({ path: path.join(OUT, 'grow-5.png') });
+      ok('new posts noticed; public card asks first', calls.filter(x => x.ai).length === 2); await c.locator('text=반영하기').click(); await c.locator('text=이전 해석으로').click(); await page.waitForTimeout(1500); d = await data(); ok('undo restores', d.analyses === a0 + 1 && !d.auto.undo);
+      await c.locator('[aria-label$="빼기"]').click(); await page.waitForTimeout(1200); d = await data(); ok('source removed', !d.sources.links.length);
+    } catch (e) { await page.screenshot({ path: path.join(OUT, 'grow-fail.png') }); ok(e.message.split('\n').slice(0, 9).join(' | '), false) }
     ok('no page errors ' + errs.join(), !errs.length); await ctx.close();
   }
   return bad;
